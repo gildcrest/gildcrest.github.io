@@ -9,8 +9,8 @@ main:focus{outline:none}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--panel);padding:8px 12px;z-index:9}
 header{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap;padding:12px max(20px,calc((100vw - 1120px)/2));background:var(--panel);border-bottom:1px solid var(--gold-dim)}
 .brand{display:flex;align-items:center;gap:10px;font:22px/1 "Gildcrest",var(--head);text-decoration:none}
-nav{display:flex;gap:4px 20px;flex-wrap:wrap;flex:1}
-nav a{color:var(--text);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+nav{display:flex;justify-content:space-between;gap:4px 18px;flex-wrap:wrap;flex:1 1 100%;order:4}
+nav a{display:inline-flex;align-items:center;gap:8px;color:var(--text);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
 nav a:hover,nav a[aria-current]{color:var(--gold);border-color:var(--gold)}
 .find{position:relative;width:260px}
 input,select{font:inherit;color:var(--text);background:var(--ground);border:1px solid var(--line);border-radius:6px;padding:8px 12px;width:100%;min-width:0}
@@ -52,13 +52,13 @@ button{font:inherit;color:var(--gold);background:none;border:1px solid var(--gol
 .boss{border-top:1px solid var(--line);padding:4px 0 16px}.boss h2{margin:16px 0 6px;color:var(--text);font-size:20px}
 .cta{display:inline-block;background:var(--gold);color:#1d1320;font-weight:600;padding:10px 20px;border-radius:6px;text-decoration:none;margin:10px 0}.cta:hover{background:#f0c67a;color:#1d1320}
 code{background:var(--raise);padding:1px 6px;border-radius:4px}
-@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}.split aside{order:0}header .find{width:100%}#hits{left:0;right:auto;width:100%}nav{flex:1 1 100%;order:2}.find{order:3}main{padding-top:24px}h1{font-size:30px}}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}.split aside{order:0}header .find{width:100%}#hits{left:0;right:auto;width:100%}nav{order:2;justify-content:flex-start}.find{order:3}main{padding-top:24px}h1{font-size:30px}}
 .split{margin-top:24px}
-@media(max-width:480px){nav{gap:2px 14px;font-size:15px}.hero input{font-size:17px}}
+@media(max-width:480px){nav{gap:2px 14px;font-size:15px}nav a{gap:5px}nav .gl{font-size:24px;width:24px;height:24px}.hero input{font-size:17px}}
 
 /* ---- Gildcrest look: crimson cloth, dark leather and gold ---- */
 header{background:linear-gradient(#2a060fcc,#14040799),var(--wine) url(img/crimson.webp);border-bottom:3px solid var(--gold-dim);box-shadow:0 1px 0 #000,0 -1px 0 #f3d48a inset}
-header nav a{font-weight:600}.brand span{color:#ffdf9a;text-shadow:0 2px 3px #0008}
+header nav a{font-weight:600}header nav a[hidden]{display:none}nav .gl{font-size:28px;width:28px;height:28px;flex:none}header .brand{margin-right:auto}.brand span{color:#ffdf9a;text-shadow:0 2px 3px #0008}
 header input{background:#1b0a0ecc;border-color:#a8683f}
 .full{margin-inline:calc(50% - 50vw);padding-inline:max(20px,calc(50vw - 560px))}
 main{padding-top:0}
@@ -117,7 +117,7 @@ footer{background:#120908;border-top:3px solid var(--gold-dim)}
 /* discord */
 .discord:not([hidden]){display:inline-flex;align-items:center;gap:8px;background:#5865f2;color:#fff;border:1px solid #2f3aa8;border-radius:6px;padding:7px 14px;font-weight:600;text-decoration:none;box-shadow:0 1px 0 #ffffff40 inset,0 2px 6px #0006}.discord:hover{background:#4752c4;color:#fff}
 .cta.discord{padding:10px 20px;margin-left:10px}
-@media(max-width:1120px) and (min-width:861px){header .discord span{display:none}header .discord{padding:7px 10px}}
+
 @media(max-width:860px){header .discord{order:1;margin-left:auto}}@media(max-width:480px){.cta.discord{margin-left:0}}
 
 /* armory */
