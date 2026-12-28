@@ -301,7 +301,7 @@ P.dungeon=d=>{
   const rows=got.flatMap(i=>Object.keys(G.mobs[i][1]).length?loot(i):[]);
   return `<section class="boss"><h2>${ids[0]?link('npc',ids[0],name||'Boss whose name is not recorded'):esc(name)}</h2>${rows.length?`<p class="soft">From ${count(got.reduce((a,i)=>a+G.mobs[i][0],0),'body','bodies')} looted.</p>${table(['Item','Type','Chance'],rows,8)}`:'<p class="soft">No loot recorded yet.</p>'}</section>`;
  }).join('');
- return[e[0],`<p class="crumb"><a href="#/dungeons">Dungeons</a></p><h1>${esc(e[0])}</h1><p class="soft">${e[1]?'Raid':'Dungeon'}, ${count(e[2].length,'boss','bosses')}${e[1]&&!closed(d)&&e[2].length>1?' recorded so far':''}</p>${closed(d)?`<p>This raid isn’t open in WoW Forever yet, so nobody has recorded its loot.</p><ul class="steps">${e[2].map(b=>`<li>${esc(b[0])}</li>`).join('')}</ul>`:body}`];
+ return[e[0],`<p class="crumb"><a href="#/dungeons">Dungeons</a></p><h1>${esc(e[0])}</h1><p class="soft">${e[1]?'Raid':'Dungeon'}, ${count(e[2].length,'boss','bosses')}</p>${closed(d)?`<p>This raid isn’t open in WoW Forever yet, so nobody has recorded its loot.</p><ul class="steps">${e[2].map(b=>`<li>${esc(b[0])}</li>`).join('')}</ul>`:body}`];
 };
 P.search=t=>{
  const r=search(t||'');
