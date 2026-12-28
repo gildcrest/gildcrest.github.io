@@ -367,7 +367,8 @@ P.about=()=>{
  <li>Gildcrest’s own recordings: some spots, vendor prices and quest drops.</li>${CONTRIBUTE?`
  <li>Players who sent in their own recordings on the <a href="#/contribute">Contribute</a> page. ${sa}.</li>`:''}
  <li>Level ranges of the new dungeons: ${l('https://worldofwarcraft.blizzard.com/en-us/news/24301455','Blizzard’s announcement')}.</li>
- <li>Item, zone and dungeon names, and the other dungeon levels, come from the WoW Forever game client, through ${l('https://wago.tools','wago.tools')}. They belong to Blizzard Entertainment.</li>${LOOK?`
+ <li>Item, zone and dungeon names, and the other dungeon levels, come from the WoW Forever game client, through ${l('https://wago.tools','wago.tools')}. They belong to Blizzard Entertainment.</li>
+ <li>The WoW Forever logo in the menu is a trademark of Blizzard Entertainment, Inc. It is only there as a link to Blizzard’s website.</li>${LOOK?`
  <li>The pictures of gear on a character are in-game screenshots taken for this site. ${COPY} They are not covered by the license below.</li>`:''}</ul>
  <p>The combined data on this site is shared under ${sa}. The heading font is Cinzel Decorative by Natanael Gama (<a href="licenses/cinzel-ofl.txt">Open Font License</a>).</p>
  <h2>Your privacy</h2><p>This site sets no cookies, has no ads and does not track you.</p>${CONTRIBUTE?`
