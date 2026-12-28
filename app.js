@@ -133,7 +133,7 @@ function wire(input,box){
 
 /* ---- pictures ---- */
 const glyph=n=>`<span class="gl" style="--x:${n%4};--y:${n>>2}" aria-hidden="true"></span>`;
-const SECTION={quests:13,items:8,gear:7,npc:6,zones:14,addon:0,contribute:15,about:10,search:1};
+const SECTION={quests:13,items:8,gear:2,armory:7,npc:6,zones:14,addon:0,contribute:15,about:10,search:1};
 const ART={
  fire:['#b5411d','#3d0f0c','M12 1c1 4 7 7 7 13a7 7 0 0 1-14 0c0-3 2-5 2-8 2 1 3 3 3 4 2-2 3-5 2-9zm0 12c-2 2-3 3-3 5a3 3 0 0 0 6 0c0-2-1-3-3-5z'],
  bone:['#5d5a86','#1b1730','M12 2a9 9 0 0 0-9 9c0 3 1 5 3 6v5h3v-3h2v3h2v-3h2v3h3v-5c2-1 3-3 3-6a9 9 0 0 0-9-9zM8.500 9a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zm7 0a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z'],
@@ -173,7 +173,7 @@ P['']=()=>{
  const band=LEVELS.map(l=>[l,Object.values(G.quests).filter(e=>inside(e.l||0,l)).length]),top=Math.max(...band.map(b=>b[1]));
  const door=(to,n,t,x)=>`<a href="#/${to}">${glyph(n)}<b>${t}</b><span>${x}</span></a>`;
  return ['',`<div class="home"><section class="hero full"><img class="pennant l" src="img/pennant.webp" alt="" width="110" height="440"><img class="pennant r" src="img/pennant.webp" alt="" width="110" height="440"><div class="words"><h1>Where does it drop? Who takes the quest?</h1><p>Quests, items and dungeons in WoW Forever, from what players have recorded in the game.</p><div class="find"><input id="big" type="search" placeholder="Try “Shadowfang Keep” or “Linen Cloth”" aria-label="Search quests, items, creatures, dungeons and zones" autocomplete="off" spellcheck="false"><div class="hits" id="bighits" hidden></div></div></div><img class="ring" src="img/ring.webp?v=7" width="640" height="640" alt="Gildcrest crest, a gold G over an anvil, inside a round gold and leather medallion"></section>
- <div class="doors">${door('quests',13,'Quests',num(Object.keys(G.quests).length)+' recorded')}${door('gear',7,'Gear finder','Drops for your level')}${door('items',8,'Items',num(Object.keys(G.items).length)+' recorded')}${door('dungeons',6,'Dungeons',d.length+' with raids')}${door('zones',14,'Zones',Object.keys(G.maps).length+' to explore')}</div>
+ <div class="doors">${door('quests',13,'Quests',num(Object.keys(G.quests).length)+' recorded')}${door('gear',2,'Gear finder','Drops for your level')}${door('armory',7,'Armory','Build and share a set')}${door('items',8,'Items',num(Object.keys(G.items).length)+' recorded')}${door('dungeons',6,'Dungeons',d.length+' with raids')}${door('zones',14,'Zones',Object.keys(G.maps).length+' to explore')}</div>
  <h2>Dungeons and raids</h2><p class="soft">Every boss, and the loot players have recorded from it.</p>${tiles(d)}
  <h2>Quests for your level</h2><p class="soft">Pick your level range to see them all.</p><div class="levels">${band.map(([l,n])=>`<a href="#/quests/${l}">${num(n)} quests<i style="height:${Math.round(24+n/top*110)}px"></i><b>${l.replace('-',' to ')}</b></a>`).join('')}</div>
  ${FINDS.length?`<h2>Rare boss drops</h2><p class="soft">Real chances, from bodies players have looted.</p>${table(['Item','Boss','Where','Chance'],FINDS.slice(0,8).map(([i,n,c,k])=>()=>[item(i),npc(n),link('dungeon',bossOf[n][0],G.dungeons[bossOf[n][0]][0]),chance(c,k)]))}`:''}
@@ -276,7 +276,7 @@ P.item=i=>{
  if(qd.length)h+=`<h2>Quest drop from</h2>${table(['Creature','Where','Chance'],qd.map(([n,r])=>()=>[npc(n),place(n),r?chance(r[0],r[1]):'<span class="soft">not measured</span>']),25)}`;
  if(v.length)h+=`<h2>Sold by</h2>${table(['Vendor','Where','>Price'],v.map(([n,p])=>()=>[vendor(n),G.npcs[n]?.[1][0]?esc(at(G.npcs[n][1][0])):'<span class="soft">not recorded</span>',{n:p?money(p[0])+(p[1]>1?' for '+p[1]:''):''}]),25)}`;
  if(wantedBy[i])h+=`<h2>Needed for</h2><p>${wantedBy[i].map(quest).join('<br>')}</p>`;
- return[e[0],`<p class="crumb"><a href="#/items">Items</a></p><h1 class="q${e[1]}">${esc(e[0])}</h1><ul class="facts"><li><b>${QUALITY[e[1]]||''}</b></li>${[e[4],e[5]].filter((x,n,a)=>x&&a.indexOf(x)===n).map(x=>`<li><b>${esc(x)}</b></li>`).join('')}${e[2]?`<li>Item level <b>${e[2]}</b></li>`:''}${e[3]?`<li>Needs level <b>${e[3]}</b></li>`:''}${e[6]?`<li>Sells to vendors for <b>${money(e[6])}</b></li>`:''}<li>Item ID <b>${i}</b></li></ul>${obj.length?`<div class="split"><div>${h}</div><aside>${charts([['spot',obj]])}</aside></div>`:h||'<p class="note">No source recorded yet.</p>'}`];
+ return[e[0],`<p class="crumb"><a href="#/items">Items</a></p><h1 class="q${e[1]}">${esc(e[0])}</h1><ul class="facts"><li><b>${QUALITY[e[1]]||''}</b></li>${[e[4],e[5]].filter((x,n,a)=>x&&a.indexOf(x)===n).map(x=>`<li><b>${esc(x)}</b></li>`).join('')}${e[2]?`<li>Item level <b>${e[2]}</b></li>`:''}${e[3]?`<li>Needs level <b>${e[3]}</b></li>`:''}${e[6]?`<li>Sells to vendors for <b>${money(e[6])}</b></li>`:''}<li>Item ID <b>${i}</b></li>${view3d(i)?`<li>${view3d(i)}</li>`:''}${SLOTS.some((_,s)=>fits(s,i))?`<li><a href="#/armory/add-${i}">Add to Armory</a></li>`:''}</ul>${obj.length?`<div class="split"><div>${h}</div><aside>${charts([['spot',obj]])}</aside></div>`:h||'<p class="note">No source recorded yet.</p>'}`];
 };
 function loot(n){
  const m=G.mobs[n];if(!m)return[];
@@ -367,6 +367,92 @@ P.about=()=>{
 };
 
 if(CONTRIBUTE)for(const e of document.querySelectorAll('[data-contribute]'))e.hidden=false;else delete P.contribute;
+
+/* ---- armory: a set of gear on a character sheet; the picks live in the link ---- */
+const HAND=['One-hand','Main hand','Two-hand'];
+const SLOTS=[['Head',['Head']],['Neck',['Neck']],['Shoulders',['Shoulder']],['Back',['Back']],['Chest',['Chest']],['Wrists',['Wrist']],['Hands',['Hands']],
+ ['Waist',['Waist']],['Legs',['Legs']],['Feet',['Feet']],['Ring 1',['Finger']],['Ring 2',['Finger']],['Trinket 1',['Trinket']],['Trinket 2',['Trinket']],
+ ['Main hand',HAND],['Off hand',['Off hand','Held in off hand','One-hand']],['Ranged',['Ranged','Thrown','Relic']]];
+const MAIN=14,OFF=15;
+const wearable=i=>G.items[i]&&G.items[i][5]!=='Cosmetic';
+const fits=(s,i)=>wearable(i)&&SLOTS[s]?.[1].includes(G.items[i][4]);
+const seen3d=i=>wearable(i)&&G.items[i][4]&&!['Neck','Finger','Trinket','Relic','Ammo','Bag'].includes(G.items[i][4]);
+const view3d=i=>seen3d(i)?`<a href="https://www.wowhead.com/forever/item=${i}" target="_blank" rel="noopener noreferrer">View in 3D<span class="sr"> on Wowhead, opens a new tab</span></a>`:'';
+let build={};
+const twoHand=()=>build[MAIN]&&G.items[build[MAIN]][4]==='Two-hand';
+function wear(s,i){
+ build[s]=String(i);
+ if(s===MAIN&&twoHand())delete build[OFF];
+ if(s===OFF&&twoHand())delete build[MAIN];
+}
+const buildLink=()=>'#/armory'+(Object.keys(build).length?'/'+Object.entries(build).map(([s,i])=>s+'.'+i).join('-'):'');
+function readBuild(t){
+ if(!t)return;
+ const add=/^add-(\d+)$/.exec(t);
+ if(add){const ok=SLOTS.map((_,s)=>s).filter(s=>fits(s,add[1]));if(ok.length&&!Object.values(build).includes(add[1]))wear(ok.find(s=>!build[s]&&!(s===OFF&&twoHand()))??ok[0],add[1]);return}
+ build={};
+ for(const p of t.split('-')){const m=/^(\d+)\.(\d+)$/.exec(p);if(m&&fits(+m[1],m[2]))wear(+m[1],m[2])}
+}
+const source=i=>{
+ if(droppedBy[i]){const [n,c,k]=best(i),b=bossOf[n];return npc(n)+(b?` <span class="soft">in</span> ${link('dungeon',b[0],G.dungeons[b[0]][0])}`:'')+` <span class="soft">${k<RATE?`seen ${count(c,'time')} in ${count(k,'kill')}`:(c/k*100<.1?'under 0.1':(c/k*100).toFixed(c/k<.1?1:0))+'%'}</span>`}
+ if(soldBy[i]){const v=soldBy[i].find(x=>npcName(x[0]));return v?'<span class="soft">Sold by</span> '+npc(v[0]):'<span class="soft">Sold by a vendor</span>'}
+ return'<span class="soft">Source not recorded</span>';
+};
+function slotCard(s){
+ const i=build[s],n=SLOTS[s][0];
+ if(s===OFF&&twoHand())return `<div class="slot off"><span class="where">${n}</span><span class="soft">Taken by your two-hand weapon</span></div>`;
+ if(!i)return `<div class="slot"><button data-slot="${s}"><span class="where">${n}</span><span class="soft">Choose an item</span></button></div>`;
+ const e=G.items[i];
+ return `<div class="slot on" style="--q:var(--q${e[1]})"><button data-slot="${s}" aria-label="${esc(n+': '+e[0]+'. Change')}"><span class="where">${n}${e[2]?` <span>item level ${e[2]}</span>`:''}</span><b class="q${e[1]}">${esc(e[0])}</b></button><p>${source(i)}</p><p class="acts">${link('item',i,'Details')}${view3d(i)}<button data-off="${s}" aria-label="Remove ${esc(e[0])}">Remove</button></p></div>`;
+}
+// Our own drawing of a figure. Each part takes the quality color of the piece worn there.
+const PARTS=[[3,'M66 74 100 66l34 8 22 176-56 14-56-14z'],[8,'M78 172h44l5 98h-22l-5-66-5 66H73z'],[9,'M72 262h24v34H60c0-9 6-13 12-15zM104 262h24v19c6 2 12 6 12 15h-36z'],[4,'M74 72h52l4 40-8 50H78l-8-50z'],[7,'M76 156h48l3 20H73z'],[5,'M50 128h16l-2 34H48zM134 128h16l2 34h-16z'],[6,'M46 160h18l-1 22c-5 7-13 7-17 0zM136 160h18l1 22c-4 7-12 7-17 0z'],[2,'M44 92c0-16 12-24 30-22l2 26c-8 8-24 10-32 6zM156 92c0-16-12-24-30-22l-2 26c8 8 24 10 32 6z'],[0,'M82 44c0-34 36-34 36 0v12l-8 12h-20l-8-12z']];
+const figure=()=>{
+ const c=s=>build[s]?`var(--q${G.items[build[s]][1]})`:'#4a332b';
+ const part=(s,d)=>`<path d="${d}" fill="${c(s)}"/><path d="${d}" fill="${s===3?'#0007':'url(#lit)'}"/>`,w=(s,d)=>build[s]?part(s,d):'';
+ return `<svg viewBox="0 0 200 310" aria-hidden="true"><defs><linearGradient id="lit" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient></defs><ellipse cx="100" cy="298" rx="66" ry="9" fill="#0006"/><path d="M50 100h16l-2 32H50zM134 100h16v32h-14z" fill="#3a2721"/><g stroke="#170c0a" stroke-width="2.500" stroke-linejoin="round">${PARTS.map(([s,d])=>part(s,d)).join('')}<path d="M90 42h20v6h-7v14h-6V48h-7z" fill="#170c0a" stroke="none"/>${w(MAIN,twoHand()?'M24 20l8-14 8 14v148h10v8H40v40h-8v-40H18v-8h6z':'M36 72l6-12 6 12v92h8v7h-9v20h-9v-20h-9v-7h7z')}${w(OFF,'M140 138c10 0 18-3 24-9 6 6 14 9 24 9 0 30-8 48-24 58-16-10-24-28-24-58z')}</g></svg>`;
+};
+const sheet=()=>{
+ const w=Object.values(build),lv=w.map(i=>G.items[i][2]).filter(Boolean),need=Math.max(0,...w.map(i=>G.items[i][3]||0)),all=SLOTS.length-(twoHand()?1:0);
+ const col=(a,b)=>SLOTS.slice(a,b).map((_,n)=>slotCard(a+n)).join('');
+ return `<div class="doll"><div class="col">${col(0,7)}</div><div class="mid">${figure()}<p class="avg"><b>${lv.length?Math.round(lv.reduce((a,b)=>a+b,0)/lv.length):'–'}</b>average item level</p><p class="soft">${w.length} of ${all} slots filled${need?`<br>Needs level ${need}`:''}</p><p class="soft small">The figure shows item quality, not the real look. Use View in 3D for that.</p><button id="share"${w.length?'':' disabled'}>Copy link</button><button id="bare" class="quiet"${w.length?'':' disabled'}>Clear all</button><p id="shared" class="soft small" role="status"></p></div><div class="col">${col(7,14)}</div><div class="arms">${col(14,17)}</div></div>`;
+};
+P.armory=t=>{
+ readBuild(t);
+ return['Armory',`<h1>Armory</h1><p class="soft">Pick a piece for each slot, see where it comes from, and share the whole set with one link.</p><div id="sheet">${sheet()}</div><dialog id="pick" aria-labelledby="picktitle"><form method="dialog"><h2 id="picktitle"></h2><button class="quiet">Close</button></form><div class="filters"></div><div id="choices"></div></dialog>`,()=>{
+  const at=main.querySelector('#sheet'),box=main.querySelector('#pick'),f=box.querySelector('.filters'),out=box.querySelector('#choices'),k=browser.keep.armory??={};
+  let slot=0,shown=40;
+  const save=()=>history.replaceState(null,'',buildLink());
+  const redraw=s=>{save();at.innerHTML=sheet();at.querySelector(`[data-slot="${s}"]`)?.focus()};
+  const list=()=>{
+   const lv=+k.l||0,t=plain(k.t||'').trim();
+   const r=Object.keys(G.items).filter(i=>{const e=G.items[i];return fits(slot,i)&&(!t||plain(e[0]).includes(t))&&(!lv||(e[3]||0)<=lv)&&(!k.a||!ARMOR.includes(e[5])||SHARED.includes(e[4])||e[5]===k.a)&&(!k.q||e[1]>=k.q)&&(!k.w||droppedBy[i]||soldBy[i])}).sort((a,b)=>G.items[b][2]-G.items[a][2]||G.items[b][1]-G.items[a][1]||G.items[a][0].localeCompare(G.items[b][0]));
+   out.innerHTML=`<p class="soft">${count(r.length,'item')}</p>`+r.slice(0,shown).map(i=>{const e=G.items[i];return `<button class="pickrow" data-wear="${i}"><b class="q${e[1]}">${esc(e[0])}</b><span>${esc([...new Set([e[4],e[5]])].filter(x=>x&&x!=='Miscellaneous').join(', '))}</span><span>Item level ${e[2]||'–'}${e[3]?`, needs ${e[3]}`:''}</span></button>`}).join('')+(r.length>shown?`<button data-morepicks>Show more (${num(r.length-shown)} left)</button>`:'');
+  };
+  save();
+  at.addEventListener('click',e=>{
+   const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.slot){
+    slot=+b.dataset.slot;shown=40;k.t='';
+    const armor=SLOTS[slot][1].some(x=>['Head','Shoulder','Chest','Wrist','Hands','Waist','Legs','Feet'].includes(x));
+    box.querySelector('#picktitle').textContent='Choose: '+SLOTS[slot][0];
+    f.innerHTML=`<label class="wide">Name<input name="t" type="search"></label><label>Your level<input name="l" type="number" min="1" max="60" inputmode="numeric" placeholder="Any" value="${esc(k.l)}"></label>${armor?`<label>Armor<select name="a">${opt('','Any',k.a)}${ARMOR.map(x=>opt(x,x,k.a)).join('')}</select></label>`:''}<label>Quality<select name="q">${opt('','Any',k.q)}${opt(2,'Uncommon or better',k.q)}${opt(3,'Rare or better',k.q)}${opt(4,'Epic or better',k.q)}</select></label><label>Source<select name="w">${opt('','Any',k.w)}${opt('y','Recorded only',k.w)}</select></label>`;
+    list();box.showModal();out.scrollTop=0;
+   }else if(b.dataset.off){delete build[b.dataset.off];redraw(b.dataset.off)}
+   else if(b.id==='bare'){build={};redraw(0)}
+   else if(b.id==='share'){
+    const says=at.querySelector('#shared'),hand=()=>{says.innerHTML=`Copy this: <input readonly aria-label="Link to this set" value="${esc(location.href)}">`;says.querySelector('input').select()};
+    navigator.clipboard?navigator.clipboard.writeText(location.href).then(()=>{says.textContent='Link copied. Paste it anywhere.'},hand):hand();
+   }
+  });
+  let wait;f.addEventListener('input',e=>{k[e.target.name]=e.target.value;shown=40;clearTimeout(wait);wait=setTimeout(list,120)});
+  box.addEventListener('click',e=>{
+   if(e.target===box)return box.close();
+   const b=e.target.closest('[data-wear],[data-morepicks]');if(!b)return;
+   if(b.dataset.wear){wear(slot,b.dataset.wear);box.close();redraw(slot)}else{const n=shown;shown+=40;list();out.querySelectorAll('.pickrow')[n]?.focus()}
+  });
+ }];
+};
 
 /* ---- router ---- */
 function show(){
