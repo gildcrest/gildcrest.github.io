@@ -151,6 +151,9 @@ const tile=([i,d])=>{
  const a=art(i),n=d[2].map(b=>b[0]).filter(Boolean);
  return `<li><a class="tile" href="#/dungeon/${i}" style="--a:${a[0]};--b:${a[1]}">${symbol(a)}<b>${esc(d[0])}</b><span>${n.slice(0,2).map(esc).join(', ')}${n.length>2?` and ${n.length-2} more`:''}</span></a></li>`;
 };
+// Raids open in WoW Forever. The client lists the older ones too, but nobody can enter them yet.
+const OPEN_RAIDS=['249','2981','3052'];
+const closed=d=>G.dungeons[d][1]&&!OPEN_RAIDS.includes(String(d));
 const tiles=a=>`<ul class="tiles">${a.map(tile).join('')}</ul>`;
 // The best rare or epic from each boss with enough looted bodies to trust the chance.
 const FINDS=[];
@@ -224,7 +227,7 @@ P.gear=()=>browser('piece','Gear finder','Gear that drops for your level, with i
  });
 P.dungeons=()=>{
  const all=Object.entries(G.dungeons).sort(byName);
- return['Dungeons',`<h1>Dungeons and raids</h1><p class="soft">Bosses in order, with the loot players have recorded from each one.</p><h2>Dungeons</h2>${tiles(all.filter(d=>!d[1][1]))}<h2>Raids</h2>${tiles(all.filter(d=>d[1][1]))}`];
+ return['Dungeons',`<h1>Dungeons and raids</h1><p class="soft">Bosses in order, with the loot players have recorded from each one.</p><h2>Dungeons</h2>${tiles(all.filter(d=>!d[1][1]))}<h2>Raids</h2>${tiles(all.filter(d=>d[1][1]&&!closed(d[0])))}<h2>Raids that aren’t open yet</h2><p class="soft">These are in the game’s files, but WoW Forever hasn’t opened them.</p>${tiles(all.filter(d=>closed(d[0])))}`];
 };
 P.zones=()=>{
  const by={};for(const e of Object.entries(G.maps))push(by,e[1][1],e);
@@ -298,7 +301,7 @@ P.dungeon=d=>{
   const rows=got.flatMap(i=>Object.keys(G.mobs[i][1]).length?loot(i):[]);
   return `<section class="boss"><h2>${ids[0]?link('npc',ids[0],name||'Boss whose name is not recorded'):esc(name)}</h2>${rows.length?`<p class="soft">From ${count(got.reduce((a,i)=>a+G.mobs[i][0],0),'body','bodies')} looted.</p>${table(['Item','Type','Chance'],rows,8)}`:'<p class="soft">No loot recorded yet.</p>'}</section>`;
  }).join('');
- return[e[0],`<p class="crumb"><a href="#/dungeons">Dungeons</a></p><h1>${esc(e[0])}</h1><p class="soft">${e[1]?'Raid':'Dungeon'}, ${count(e[2].length,'boss','bosses')}</p>${body}`];
+ return[e[0],`<p class="crumb"><a href="#/dungeons">Dungeons</a></p><h1>${esc(e[0])}</h1><p class="soft">${e[1]?'Raid':'Dungeon'}, ${count(e[2].length,'boss','bosses')}${e[1]&&!closed(d)&&e[2].length>1?' recorded so far':''}</p>${closed(d)?`<p>This raid isn’t open in WoW Forever yet, so nobody has recorded its loot.</p><ul class="steps">${e[2].map(b=>`<li>${esc(b[0])}</li>`).join('')}</ul>`:body}`];
 };
 P.search=t=>{
  const r=search(t||'');
