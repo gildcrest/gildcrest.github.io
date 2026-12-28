@@ -1,0 +1,44 @@
+The shared database: counts from every /dt export merged on GitHub (tools/build_data.py). Generated, do
+not edit; the workflows rebuild it after each accepted submission and each refresh of the imports.
+The data is under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), credited to the Drop
+Tables contributors, https://github.com/valcheffnet/DropTables (see LICENSE-DATA there). Api.lua says how
+to read it.
+
+It includes Blackthornes Farmer, harvested on the WoW Forever beta, Copyright (c) 2026 Blackthornes, under the MIT license: https://github.com/Blackthornes/Blackthornes_Farmer/blob/43bc5ee7dada13896b358b33e6533182c36dbff0/Data/Data_Harvested.lua.
+
+MIT License
+
+Copyright (c) 2026 Blackthornes
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+It includes EG Link output, recorded by players on WoW Forever, Efficient Games, https://efficient.games, under the CC BY 4.0 license: https://github.com/JIVESCORP/eg-link-output-wowf/tree/ae3e0bd6a490924fc550dc2e6e4ec3224945d630/data/wowf.
+
+Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Drop Tables changed it: only corpses looted solo and
+corpses skinned without the Bountiful Harvest perk on the live servers, without quest items and items
+the server doesn't show, summed over the builds and turned into Drop Tables counts.
+
+It includes Everloot's public corpus, recorded by players on WoW Forever, Everloot contributors, https://everloot.app, under the CC BY-SA 4.0 license: https://everloot.app/database.
+
+Data from Everloot (https://everloot.app), CC BY-SA 4.0. Drop Tables changed it: only the loot and
+skinning windows of creatures, without quest items, counted per install and turned into Drop Tables
+counts, with names, levels and places from the NPC sightings.
+Gildcrest adaptation: aggregate group buckets, retain positive corpse-loot counts only; omit skinning, money, coordinates and contributor IDs.
+CC BY-SA 4.0; same upstream notices above; see COMMUNITY_DROP_DATA.md.
