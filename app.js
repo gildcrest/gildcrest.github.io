@@ -94,11 +94,13 @@ function questLine(q){
 }
 
 /* ---- search ---- */
+// "Level 13–18" where Blizzard gave a range, "Level 16+" where the game only says where it starts.
+const levelOf=e=>!e[3]?'':'level '+(e[3][1]?e[3][0]+'–'+e[3][1]:e[3][0]+(e[3][0]<60?'+':''));
 const INDEX=[];
 for(const [i,e] of Object.entries(G.quests))INDEX.push([plain(e.n),'quest',i,e.n,'Quest'+(e.l?', level '+e.l:'')]);
 for(const [i,e] of Object.entries(G.items))INDEX.push([plain(e[0]),'item',i,e[0],e[4]||e[5]||'Item']);
 for(const [i,e] of Object.entries(G.npcs))if(e[0])INDEX.push([plain(e[0]),'npc',i,e[0],bossOf[i]?'Boss':e[1][0]?zone(e[1][0][0]):'Creature']);
-for(const [i,e] of Object.entries(G.dungeons))INDEX.push([plain(e[0]),'dungeon',i,e[0],e[1]?'Raid':'Dungeon']);
+for(const [i,e] of Object.entries(G.dungeons))INDEX.push([plain(e[0]),'dungeon',i,e[0],(e[1]?'Raid':'Dungeon')+(e[3]?', '+levelOf(e):'')]);
 for(const [i,e] of Object.entries(G.maps))INDEX.push([plain(e[0]),'zone',i,e[0],'Zone']);
 const WEIGHT={dungeon:0,zone:0,quest:1,item:1,npc:2};
 function search(text){
@@ -149,7 +151,7 @@ const art=d=>ART[moodOf[d]||'keep'];
 const symbol=a=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${a[2]}"/></svg>`;
 const tile=([i,d])=>{
  const a=art(i),n=d[2].map(b=>b[0]).filter(Boolean);
- return `<li><a class="tile" href="#/dungeon/${i}" style="--a:${a[0]};--b:${a[1]}">${symbol(a)}<b>${esc(d[0])}</b><span>${n.slice(0,2).map(esc).join(', ')}${n.length>2?` and ${n.length-2} more`:''}</span></a></li>`;
+ return `<li><a class="tile" href="#/dungeon/${i}" style="--a:${a[0]};--b:${a[1]}">${symbol(a)}<b>${esc(d[0])}</b>${d[3]?`<em>${levelOf(d).replace('l','L')}</em>`:''}<span>${n.slice(0,2).map(esc).join(', ')}${n.length>2?` and ${n.length-2} more`:''}</span></a></li>`;
 };
 // Raids open in WoW Forever. The client lists the older ones too, but nobody can enter them yet.
 const OPEN_RAIDS=['249','2981','3052'];
@@ -227,7 +229,7 @@ P.gear=()=>browser('piece','Gear finder','Gear that drops for your level, with i
  });
 P.dungeons=()=>{
  const all=Object.entries(G.dungeons).sort(byName);
- return['Dungeons',`<h1>Dungeons and raids</h1><p class="soft">Bosses in order, with the loot players have recorded from each one.</p><h2>Dungeons</h2>${tiles(all.filter(d=>!d[1][1]))}<h2>Raids</h2>${tiles(all.filter(d=>d[1][1]&&!closed(d[0])))}<h2>Raids that aren’t open yet</h2><p class="soft">These are in the game’s files, but WoW Forever hasn’t opened them.</p>${tiles(all.filter(d=>closed(d[0])))}`];
+ return['Dungeons',`<h1>Dungeons and raids</h1><p class="soft">Bosses in order, with the loot players have recorded from each one.</p><h2>Dungeons</h2><p class="soft">A range like 13–18 comes from Blizzard. A plus, like 16+, is the level the game’s files start that dungeon at.</p>${tiles(all.filter(d=>!d[1][1]))}<h2>Raids</h2>${tiles(all.filter(d=>d[1][1]&&!closed(d[0])))}<h2>Raids that aren’t open yet</h2><p class="soft">These are in the game’s files, but WoW Forever hasn’t opened them.</p>${tiles(all.filter(d=>closed(d[0])))}`];
 };
 P.zones=()=>{
  const by={};for(const e of Object.entries(G.maps))push(by,e[1][1],e);
@@ -302,7 +304,7 @@ P.dungeon=d=>{
   const rows=got.flatMap(i=>Object.keys(G.mobs[i][1]).length?loot(i):[]);
   return `<section class="boss"><h2>${ids[0]?link('npc',ids[0],name||'Boss whose name is not recorded'):esc(name)}</h2>${rows.length?`<p class="soft">From ${count(got.reduce((a,i)=>a+G.mobs[i][0],0),'body','bodies')} looted.</p>${table(['Item','Type','Chance'],rows,8)}`:'<p class="soft">No loot recorded yet.</p>'}</section>`;
  }).join('');
- return[e[0],`<p class="crumb"><a href="#/dungeons">Dungeons</a></p><h1>${esc(e[0])}</h1><p class="soft">${e[1]?'Raid':'Dungeon'}, ${count(e[2].length,'boss','bosses')}</p>${closed(d)?`<p>This raid isn’t open in WoW Forever yet, so nobody has recorded its loot.</p><ul class="steps">${e[2].map(b=>`<li>${esc(b[0])}</li>`).join('')}</ul>`:body}`];
+ return[e[0],`<p class="crumb"><a href="#/dungeons">Dungeons</a></p><h1>${esc(e[0])}</h1><p class="soft">${e[1]?'Raid':'Dungeon'}${e[3]?', '+levelOf(e):''}, ${count(e[2].length,'boss','bosses')}</p>${closed(d)?`<p>This raid isn’t open in WoW Forever yet, so nobody has recorded its loot.</p><ul class="steps">${e[2].map(b=>`<li>${esc(b[0])}</li>`).join('')}</ul>`:body}`];
 };
 P.search=t=>{
  const r=search(t||'');
@@ -361,7 +363,8 @@ P.about=()=>{
  <li>${l('https://github.com/danielalanbates/wow-completionist-data','wow-completionist-data')}, adapted from ${l('https://warcraft.wiki.gg','Warcraft Wiki')} by its contributors: some spots, a few names and quest order. ${sa}. Changed here: selected and combined. <a href="licenses/quest-data.txt">License</a></li>
  <li>Gildcrest’s own recordings: some spots, vendor prices and quest drops.</li>${CONTRIBUTE?`
  <li>Players who sent in their own recordings on the <a href="#/contribute">Contribute</a> page. ${sa}.</li>`:''}
- <li>Item, zone and dungeon names come from the WoW Forever game client, through ${l('https://wago.tools','wago.tools')}. They belong to Blizzard Entertainment.</li>${LOOK?`
+ <li>Level ranges of the new dungeons: ${l('https://worldofwarcraft.blizzard.com/en-us/news/24301455','Blizzard’s announcement')}.</li>
+ <li>Item, zone and dungeon names, and the other dungeon levels, come from the WoW Forever game client, through ${l('https://wago.tools','wago.tools')}. They belong to Blizzard Entertainment.</li>${LOOK?`
  <li>The pictures of gear on a character are in-game screenshots taken for this site. ${COPY} They are not covered by the license below.</li>`:''}</ul>
  <p>The combined data on this site is shared under ${sa}. The heading font is Cinzel Decorative by Natanael Gama (<a href="licenses/cinzel-ofl.txt">Open Font License</a>).</p>
  <h2>Your privacy</h2><p>This site sets no cookies, has no ads and does not track you.</p>${CONTRIBUTE?`
