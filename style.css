@@ -137,3 +137,5 @@ button.quiet{background:none;box-shadow:none;color:var(--gold);border-color:var(
 .pickrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:4px 16px;border-bottom:1px solid var(--line);border-radius:0}.pickrow b{font-weight:600}.pickrow span{color:var(--soft);font-size:14px}
 @media(max-width:860px){.doll{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.doll .mid{grid-column:1/-1;order:-1}.doll .mid svg{width:150px}}
 @media(max-width:620px){.doll,.arms{grid-template-columns:minmax(0,1fr)}.pickrow{grid-template-columns:minmax(0,1fr)}}
+.look{position:relative;aspect-ratio:680/940;width:100%;margin:0 auto;overflow:hidden}.look img{position:absolute;mask-size:100% 100%}.doll .mid .look{width:min(100%,260px);margin-bottom:6px;background:radial-gradient(50% 48% at 50% 48%,#5c3a2e88,#0000)}
+.worn .look{max-width:380px;background:radial-gradient(50% 48% at 50% 48%,#6b4536aa,#0000)}@media(max-width:860px){.doll .mid .look{width:230px}}
