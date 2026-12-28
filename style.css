@@ -140,3 +140,10 @@ button.quiet{background:none;box-shadow:none;color:var(--gold);border-color:var(
 .look{position:relative;aspect-ratio:680/940;width:100%;margin:0 auto;overflow:hidden}.look img{position:absolute;mask-size:100% 100%}.doll .mid .look{width:min(100%,260px);margin-bottom:6px;background:radial-gradient(50% 48% at 50% 48%,#5c3a2e88,#0000)}
 .worn .look{max-width:380px;background:radial-gradient(50% 48% at 50% 48%,#6b4536aa,#0000)}@media(max-width:860px){.doll .mid .look{width:230px}}
 .tiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 28px}.tiers ul{list-style:none;margin:0;padding:0}.tiers li{padding:4px 0}
+
+.crest{-webkit-mask:radial-gradient(closest-side,#000 86%,#0000 99%);mask:radial-gradient(closest-side,#000 86%,#0000 99%)}.medal .crest{width:84%;height:84%}
+.blizzard{background:linear-gradient(#38231d,#22130f);color:var(--text);border:1px solid var(--gold-dim);border-radius:6px;padding:7px 14px;font-weight:600;line-height:1.5;text-decoration:none;box-shadow:0 1px 0 #ffdf9a26 inset,0 2px 6px #0006}.blizzard:hover{color:var(--gold);border-color:var(--gold)}
+header>.blizzard{margin-right:-14px}@media(max-width:860px){header .discord{margin-left:0}header>.blizzard{order:1}}
+@media(max-width:480px){header{column-gap:10px}header .discord span{display:none}header .discord{padding:7px 10px}header>.blizzard{margin-right:0;padding:7px 11px}header .brand{font-size:19px;gap:7px}}
+@media(min-width:721px) and (max-width:860px){nav{gap:4px 10px;font-size:15px;justify-content:space-between}nav a{gap:4px}nav .gl{font-size:24px;width:24px;height:24px}nav .crest{width:26px;height:26px}}
+@media(max-width:400px){header .brand{font-size:17px;gap:5px}header .brand img{width:32px;height:32px}header>.blizzard{padding:7px 9px}header .discord{padding:7px 8px}header{column-gap:8px}}

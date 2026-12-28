@@ -499,7 +499,7 @@ function show(){
  if(page){ // the title and its facts sit on a crimson banner with the section's medallion
   const b=document.createElement('div'),w=document.createElement('div');b.className='banner full';
   while(main.firstElementChild?.matches('.crumb,h1,p.soft,.facts'))w.append(main.firstElementChild);
-  b.append(w);b.insertAdjacentHTML('beforeend',`<div class="medal">${page==='dungeon'&&G.dungeons[arg]?symbol(art(arg)):glyph(SECTION[tab]??(tab==='dungeons'?6:1))}</div>`);main.prepend(b);
+  b.append(w);b.insertAdjacentHTML('beforeend',`<div class="medal">${page==='dungeon'&&G.dungeons[arg]?symbol(art(arg)):tab==='addon'?'<img class="crest" src="img/gildcrest.png" alt="">':glyph(SECTION[tab]??(tab==='dungeons'?6:1))}</div>`);main.prepend(b);
  }
  for(const a of document.querySelectorAll('nav a'))a.getAttribute('href')==='#/'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  document.getElementById('find').hidden=page==='';scrollTo(0,0);
