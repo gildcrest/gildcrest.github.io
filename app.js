@@ -275,6 +275,7 @@ P.item=i=>{
  if(d.length)h+=`<h2>Dropped by</h2>${table(['Creature','Where','Chance','>Bodies looted'],d.map(([n,c,k])=>()=>[npc(n),place(n),chance(c,k),{n:num(k)}]),25)}`;
  if(qd.length)h+=`<h2>Quest drop from</h2>${table(['Creature','Where','Chance'],qd.map(([n,r])=>()=>[npc(n),place(n),r?chance(r[0],r[1]):'<span class="soft">not measured</span>']),25)}`;
  if(v.length)h+=`<h2>Sold by</h2>${table(['Vendor','Where','>Price'],v.map(([n,p])=>()=>[vendor(n),G.npcs[n]?.[1][0]?esc(at(G.npcs[n][1][0])):'<span class="soft">not recorded</span>',{n:p?money(p[0])+(p[1]>1?' for '+p[1]:''):''}]),25)}`;
+ h+=setNote(i);
  if(wantedBy[i])h+=`<h2>Needed for</h2><p>${wantedBy[i].map(quest).join('<br>')}</p>`;
  return[e[0],`<p class="crumb"><a href="#/items">Items</a></p><h1 class="q${e[1]}">${esc(e[0])}</h1><ul class="facts"><li><b>${QUALITY[e[1]]||''}</b></li>${[e[4],e[5]].filter((x,n,a)=>x&&a.indexOf(x)===n).map(x=>`<li><b>${esc(x)}</b></li>`).join('')}${e[2]?`<li>Item level <b>${e[2]}</b></li>`:''}${e[3]?`<li>Needs level <b>${e[3]}</b></li>`:''}${e[6]?`<li>Sells to vendors for <b>${money(e[6])}</b></li>`:''}<li>Item ID <b>${i}</b></li>${view3d(i)?`<li>${view3d(i)}</li>`:''}${SLOTS.some((_,s)=>fits(s,i))?`<li><a href="#/armory/add-${i}">Add to Armory</a></li>`:''}</ul>${obj.length||pictured(i)?`<div class="split"><div>${h}</div><aside>${pictured(i)?`<figure class="map worn">${stage([i],e[0]+' on a '+LOOK.n,pictured(i)===2)}<figcaption class="soft">On a ${esc(LOOK.n)}${pictured(i)===2?', from behind':''}. Screenshot ©&nbsp;Blizzard Entertainment, Inc.</figcaption></figure>`:''}${charts([['spot',obj]])}</aside></div>`:h||'<p class="note">No source recorded yet.</p>'}`];
 };
@@ -402,10 +403,17 @@ function readBuild(t){
  build={};
  for(const p of t.split('-')){const m=/^(\d+)\.(\d+)$/.exec(p);if(m&&fits(+m[1],m[2]))wear(+m[1],m[2])}
 }
+// class sets: [class, tier, name, spec, pieces]
+const setOf={};for(const t of G.tiers)for(const i of t[4])setOf[i]=t;
+const HOW={'Tier 0.5':'Upgraded from Tier 0 by a quest line','Tier 1':'Traded for with raid tokens'};
+const className=c=>c[0]+c.slice(1).toLowerCase();
+const setLink=t=>'#/armory/'+t[4].map(i=>[SLOTS.findIndex((_,s)=>fits(s,i)),i]).sort((a,b)=>a[0]-b[0]).map(p=>p.join('.')).join('-');
+const setNote=i=>{const t=setOf[i];return t?`<h2>Part of a set</h2><p><a href="${setLink(t)}">${esc(t[2])}</a>: ${className(t[0])} ${t[1]}${t[3]?`, ${esc(t[3])}`:''}.${HOW[t[1]]?` ${HOW[t[1]]}.`:''}</p><p>${t[4].map(item).join('<br>')}</p>`:''};
+const setList=()=>`<h2>Tier sets</h2><p class="soft">Pick a set to put it on.</p><div class="tiers">${[...new Set(G.tiers.map(t=>t[0]))].sort().map(c=>`<section><h3>${className(c)}</h3><ul>${G.tiers.filter(t=>t[0]===c).map(t=>`<li><a href="${setLink(t)}">${esc(t[2])}</a> <span class="soft">${t[1]}${t[3]?', '+esc(t[3]):''}</span></li>`).join('')}</ul></section>`).join('')}</div>`;
 const source=i=>{
  if(droppedBy[i]){const [n,c,k]=best(i),b=bossOf[n];return npc(n)+(b?` <span class="soft">in</span> ${link('dungeon',b[0],G.dungeons[b[0]][0])}`:'')+` <span class="soft">${k<RATE?`seen ${count(c,'time')} in ${count(k,'kill')}`:(c/k*100<.1?'under 0.1':(c/k*100).toFixed(c/k<.1?1:0))+'%'}</span>`}
  if(soldBy[i]){const v=soldBy[i].find(x=>npcName(x[0]));return v?'<span class="soft">Sold by</span> '+npc(v[0]):'<span class="soft">Sold by a vendor</span>'}
- return'<span class="soft">Source not recorded</span>';
+ return`<span class="soft">${HOW[setOf[i]?.[1]]||'Source not recorded'}</span>`;
 };
 function slotCard(s){
  const i=build[s],n=SLOTS[s][0];
@@ -439,7 +447,7 @@ const sheet=()=>{
 };
 P.armory=t=>{
  readBuild(t);
- return['Armory',`<h1>Armory</h1><p class="soft">Pick a piece for each slot, see where it comes from, and share the whole set with one link.</p><div id="sheet">${sheet()}</div><dialog id="pick" aria-labelledby="picktitle"><form method="dialog"><h2 id="picktitle"></h2><button class="quiet">Close</button></form><div class="filters"></div><div id="choices"></div></dialog>`,()=>{
+ return['Armory',`<h1>Armory</h1><p class="soft">Pick a piece for each slot, see where it comes from, and share the whole set with one link.</p><div id="sheet">${sheet()}</div>${setList()}<dialog id="pick" aria-labelledby="picktitle"><form method="dialog"><h2 id="picktitle"></h2><button class="quiet">Close</button></form><div class="filters"></div><div id="choices"></div></dialog>`,()=>{
   const at=main.querySelector('#sheet'),box=main.querySelector('#pick'),f=box.querySelector('.filters'),out=box.querySelector('#choices'),k=browser.keep.armory??={};
   let slot=0,shown=40;
   const save=()=>history.replaceState(null,'',buildLink());
