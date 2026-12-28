@@ -142,8 +142,10 @@ button.quiet{background:none;box-shadow:none;color:var(--gold);border-color:var(
 .tiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 28px}.tiers ul{list-style:none;margin:0;padding:0}.tiers li{padding:4px 0}
 
 .crest{-webkit-mask:radial-gradient(closest-side,#000 86%,#0000 99%);mask:radial-gradient(closest-side,#000 86%,#0000 99%)}.medal .crest{width:84%;height:84%}
-.blizzard{background:linear-gradient(#38231d,#22130f);color:var(--text);border:1px solid var(--gold-dim);border-radius:6px;padding:7px 14px;font-weight:600;line-height:1.5;text-decoration:none;box-shadow:0 1px 0 #ffdf9a26 inset,0 2px 6px #0006}.blizzard:hover{color:var(--gold);border-color:var(--gold)}
+.blizzard{background:radial-gradient(120% 90% at 50% 0,#1f6fc4 0,#0b3a78 48%,#041a3d 100%);border:1px solid #58b4ff;border-radius:6px;padding:7px 14px;line-height:1.5;text-decoration:none;box-shadow:0 1px 0 #d8f1ff66 inset,0 0 10px #2b9bff66,0 2px 6px #0006}
+.blizzard span{display:block;font-weight:800;font-style:italic;letter-spacing:.06em;text-transform:uppercase;color:#bfe6ff;background:linear-gradient(#fff 25%,#bfe6ff 50%,#62bdff 80%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 1px #001a3dcc)}.blizzard:hover{border-color:#c9ebff;box-shadow:0 1px 0 #d8f1ff99 inset,0 0 16px #4db0ffaa,0 2px 6px #0006}
 header>.blizzard{margin-right:-14px}@media(max-width:860px){header .discord{margin-left:0}header>.blizzard{order:1}}
 @media(max-width:480px){header{column-gap:10px}header .discord span{display:none}header .discord{padding:7px 10px}header>.blizzard{margin-right:0;padding:7px 11px}header .brand{font-size:19px;gap:7px}}
 @media(min-width:721px) and (max-width:860px){nav{gap:4px 10px;font-size:15px;justify-content:space-between}nav a{gap:4px}nav .gl{font-size:24px;width:24px;height:24px}nav .crest{width:26px;height:26px}}
 @media(max-width:400px){header .brand{font-size:17px;gap:5px}header .brand img{width:32px;height:32px}header>.blizzard{padding:7px 9px}header .discord{padding:7px 8px}header{column-gap:8px}}
+@media(max-width:480px){.blizzard span{letter-spacing:.02em;font-size:15px}}@media(max-width:400px){.blizzard span{font-size:13px;line-height:24px;letter-spacing:0}}
