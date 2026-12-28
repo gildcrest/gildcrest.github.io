@@ -1,4 +1,8 @@
 'use strict';
+// The permanent invite to the Gildcrest Discord. Empty = every Discord link stays hidden.
+const DISCORD='https://discord.gg/hRUDwfk7T8';
+// The Contribute page stays hidden until the addon version that has /gccontribute is out.
+const CONTRIBUTE=false;
 const G=window.GC,main=document.getElementById('main');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plain=s=>String(s).toLowerCase().replace(/[’‘]/g,"'");
@@ -129,7 +133,7 @@ function wire(input,box){
 
 /* ---- pictures ---- */
 const glyph=n=>`<span class="gl" style="--x:${n%4};--y:${n>>2}" aria-hidden="true"></span>`;
-const SECTION={quests:13,items:8,gear:7,npc:6,zones:14,addon:0,about:10,search:1};
+const SECTION={quests:13,items:8,gear:7,npc:6,zones:14,addon:0,contribute:15,about:10,search:1};
 const ART={
  fire:['#b5411d','#3d0f0c','M12 1c1 4 7 7 7 13a7 7 0 0 1-14 0c0-3 2-5 2-8 2 1 3 3 3 4 2-2 3-5 2-9zm0 12c-2 2-3 3-3 5a3 3 0 0 0 6 0c0-2-1-3-3-5z'],
  bone:['#5d5a86','#1b1730','M12 2a9 9 0 0 0-9 9c0 3 1 5 3 6v5h3v-3h2v3h2v-3h2v3h3v-5c2-1 3-3 3-6a9 9 0 0 0-9-9zM8.500 9a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zm7 0a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z'],
@@ -304,25 +308,62 @@ P.addon=()=>{
  let notes='',open=false;const shut=()=>{if(open){notes+='</ul>';open=false}};
  for(const l of G.meta.notes){if(!l)continue;if(l.startsWith('- ')){if(!open){notes+='<ul class="steps">';open=true}notes+=`<li>${esc(l.slice(2))}</li>`}else{shut();notes+=`<h3>${esc(l)}</h3>`}}shut();
  const F=[['Questing','Map and minimap pins for your quests, a Duty List with drop rates and turn-ins, and an arrow to your next step.'],['Dungeons and groups','Inside maps with floors, bosses that tick off as they fall, and a group finder that reads chat.'],['Combat','A one-button rotation with a priority list for every spec, a damage meter, a threat meter on nameplates, and tools for all nine classes.'],['Gear and gold','Green arrows on better gear, a Gear Finder, an Auction Center with price history, and vendor restocking.'],['Professions','Leveling guides ranked by cost per skill point.'],['The interface itself','Matching unit frames, action bars, bags, chat, character sheet and shop windows.']];
- return['The addon',`<h1>Gildcrest UI</h1><p>A complete interface for WoW Forever that needs no other addons. The newest version is ${esc(G.meta.version)}.</p><p><a class="cta" href="https://www.curseforge.com/wow/addons/gildcrest-ui" rel="noopener">Get it on CurseForge</a></p>
+ return['The addon',`<h1>Gildcrest UI</h1><p>A complete interface for WoW Forever that needs no other addons. The newest version is ${esc(G.meta.version)}.</p><p><a class="cta" href="https://www.curseforge.com/wow/addons/gildcrest-ui" rel="noopener">Get it on CurseForge</a>${DISCORD?` <a class="cta discord" href="${DISCORD}" rel="noopener">Join the Discord</a></p><p class="soft">Ask questions, report bugs and look things up with <code>/quest</code>, <code>/item</code> and <code>/boss</code>.`:''}</p>
  <div class="perks">${F.map(([a,b])=>`<section class="card"><h3>${a}</h3><p>${b}</p></section>`).join('')}</div>
  <h2>Getting started</h2><ol class="steps"><li>Install Gildcrest UI and restart the game.</li><li>Type <code>/gc</code> or click the Gildcrest button on the minimap.</li><li>Type <code>/gc help</code> for every command.</li></ol>
  <h2>What’s new in ${esc(G.meta.version)}</h2>${notes}`];
 };
+// Where contributions are sent. Empty = the page explains itself but can't send yet.
+// The same address must be in connect-src in index.html.
+const MAILBOX='https://mailbox.gildcrest.workers.dev';
+const WHY={empty:'',big:'That is too long to be one part. Copy one part at a time.',notours:'This isn’t text from <code>/gccontribute</code>. Copy the whole box, starting at the word GILDCREST.',cut:'Some of the text is missing or changed. In the game, press <b>SELECT ALL</b>, copy it again and paste it here.'};
+const FAILED={busy:'That’s the most we can take for today. Please try again tomorrow.',full:'The mailbox is full right now. Please try again in a few days.'};
+P.contribute=()=>['Contribute',`<h1>Help fill in the map</h1><p class="soft">Send what your characters have found, and it can become part of this site and the addon.</p>
+ <div class="give"><section><h2>1. Copy it in the game</h2><p>With the newest Gildcrest UI, type <code>/gccontribute</code>. The text is already selected, so press <b>Ctrl+C</b>.</p>
+ <h2>2. Paste it here</h2><label for="give">Text from the game</label><textarea id="give" rows="8" spellcheck="false" autocomplete="off" placeholder="GILDCREST,1,…"></textarea>
+ <div id="givesays" role="status"></div><button id="givesend" disabled>Send</button></section>
+ <aside class="card"><h3>What’s in the text</h3><ul class="steps"><li>Where NPCs stand, and what vendors sell</li><li>Where quests were taken and handed in</li><li>How often quest items dropped</li><li>The addon version and your game’s language</li><li>A random number, so a newer copy can replace your older one</li></ul>
+ <h3>What isn’t</h3><p>Your character, account or realm name, gold and chat. You can read all of it before you send it.</p>
+ <h3>What happens next</h3><p>Nothing appears by itself. A report is used once several players agree on it and we have checked it.</p></aside></div>
+ <p class="note">By sending, you agree that we may share these facts under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>, like the rest of this site.</p>`,()=>{
+ const box=document.getElementById('give'),says=document.getElementById('givesays'),send=document.getElementById('givesend');let d=null,done={};
+ const tell=(html,bad)=>{says.className=html?'note'+(bad?' bad':''):'';says.innerHTML=html};
+ const list=c=>[c.npcs&&count(c.npcs,'NPC'),c.vendors&&count(c.vendors,'vendor'),c.quests&&count(c.quests,'quest spot'),c.drops&&count(c.drops,'drop count')].filter(Boolean).join(', ');
+ box.oninput=()=>{
+  d=GCData.read(box.value);send.disabled=!!d.error||!MAILBOX;
+  if(d.error)return tell(d.error==='line'?`Line ${d.line} doesn’t look right. Copy the text from the game again.`:WHY[d.error],true);
+  tell(`<b>Looks good.</b> ${list(d.counts)}${d.parts>1?` (part ${d.part} of ${d.parts})`:''}.${MAILBOX?'':' Sending isn’t open yet. Please come back soon.'}`);
+ };
+ send.onclick=async()=>{
+  const sent=d;send.disabled=true;tell('Sending…');
+  try{
+   const r=await fetch(MAILBOX+'/send',{method:'POST',headers:{'content-type':'text/plain'},body:sent.text,credentials:'omit',referrerPolicy:'no-referrer'}),a=await r.json();
+   if(!r.ok)throw a.error;
+   if(done.id!==sent.id||done.parts!==sent.parts)done={id:sent.id,parts:sent.parts,got:{}};
+   done.got[sent.part]=1;box.value='';d=null;
+   const left=[];for(let i=1;i<=sent.parts;i++)if(!done.got[i])left.push(i);
+   tell(`<b>Thank you!</b> We received ${list(sent.counts)}.${left.length?` Still to send: part ${left.join(', ')}. In the game, press <b>NEXT PART</b>.`:' Come back when you have found more; the new copy replaces this one.'}`);
+  }catch(e){send.disabled=false;tell(FAILED[e]||'It didn’t go through. Check your connection and press Send again; your text is still here.',true)}
+ };
+}];
 P.about=()=>{
  const l=(u,t)=>`<a href="${u}" rel="noopener">${t}</a>`,sa=l('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0'),by=l('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0');
  return['Sources and licenses',`<h1>Sources and licenses</h1><p>Last rebuilt ${esc(G.meta.built)}. The site does not update by itself.</p>
- <h2>Why something may be missing</h2><p>WoW Forever is still being mapped by its players. A quest, drop or vendor shows up here once someone has recorded it. Some quests have only a name so far, and a few of those may not be in the game yet.${G.meta.unnamedQuests?` Another ${num(G.meta.unnamedQuests)} are known only by number and are left out.`:''} ${num(G.meta.unfinished)} unfinished developer quests are left out.</p>
+ <h2>Why something may be missing</h2><p>WoW Forever is still being mapped by its players. A quest, drop or vendor shows up here once someone has recorded it.${CONTRIBUTE?' <a href="#/contribute">You can help</a>.':''} Some quests have only a name so far, and a few of those may not be in the game yet.${G.meta.unnamedQuests?` Another ${num(G.meta.unnamedQuests)} are known only by number and are left out.`:''} ${num(G.meta.unfinished)} unfinished developer quests are left out.</p>
  <h2>How to read drop chances</h2><p>A chance is the number of bodies that held the item, out of the bodies players looted. The more bodies, the closer it is to the truth. With fewer than ${RATE}, you see the count instead. The maps are plain coordinate grids, the same 0 to 100 numbers as in the game.</p>
  <h2>Where the data comes from</h2><ul class="steps">
  <li>${l('https://efficient.games','Efficient Games')} (EG Link): quest and creature names, positions, quest givers, quest objectives, vendors and boss fights. ${by}. Changed here: selected, rounded and combined with the sources below. <a href="licenses/eg-link.txt">License</a></li>
  <li>${l('https://github.com/valcheffnet/DropTables','Forever Drop Tables')} contributors: drop counts. ${sa}. It includes Blackthornes Farmer (MIT), EG Link and ${l('https://everloot.app','Everloot')} data. Changed here: counts turned into chances. <a href="licenses/drop-tables.txt">Full notice</a></li>
  <li>${l('https://github.com/danielalanbates/wow-completionist-data','wow-completionist-data')}, adapted from ${l('https://warcraft.wiki.gg','Warcraft Wiki')} by its contributors: some spots, a few names and quest order. ${sa}. Changed here: selected and combined. <a href="licenses/quest-data.txt">License</a></li>
- <li>Gildcrest’s own recordings: some spots, vendor prices and quest drops.</li>
+ <li>Gildcrest’s own recordings: some spots, vendor prices and quest drops.</li>${CONTRIBUTE?`
+ <li>Players who sent in their own recordings on the <a href="#/contribute">Contribute</a> page. ${sa}.</li>`:''}
  <li>Item, zone and dungeon names come from the WoW Forever game client, through ${l('https://wago.tools','wago.tools')}. They belong to Blizzard Entertainment.</li></ul>
  <p>The combined data on this site is shared under ${sa}. The heading font is Cinzel Decorative by Natanael Gama (<a href="licenses/cinzel-ofl.txt">Open Font License</a>).</p>
- <h2>Your privacy</h2><p>This site sets no cookies, has no ads and does not track you.</p>`];
+ <h2>Your privacy</h2><p>This site sets no cookies, has no ads and does not track you.</p>${CONTRIBUTE?`
+ <p>If you use the <a href="#/contribute">Contribute</a> page, we keep the text you send, the day it arrived and a scrambled form of its random number. To stop spam, the mailbox (run on Cloudflare) also keeps a scrambled code made from your internet address, and deletes it within a few days. We never store the address itself.</p>`:''}`];
 };
+
+if(CONTRIBUTE)for(const e of document.querySelectorAll('[data-contribute]'))e.hidden=false;else delete P.contribute;
 
 /* ---- router ---- */
 function show(){
@@ -347,5 +388,6 @@ main.addEventListener('click',e=>{
  if(t[1]>=t[0].length)e.target.remove();else e.target.textContent=`Show more (${num(t[0].length-t[1])} left)`;
 });
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus()});
+if(DISCORD){for(const a of document.querySelectorAll('[data-discord]')){a.href=DISCORD;a.hidden=false}document.querySelector('[data-discord-row]').hidden=false}
 wire(document.getElementById('q'),document.getElementById('hits'));
 addEventListener('hashchange',()=>{show();main.focus({preventScroll:true})});show();
