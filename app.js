@@ -96,6 +96,7 @@ function questLine(q){
 /* ---- search ---- */
 // "Level 13–18" where Blizzard gave a range, "Level 16+" where the game only says where it starts.
 const levelOf=e=>!e[3]?'':'level '+(e[3][1]?e[3][0]+'–'+e[3][1]:e[3][0]+(e[3][0]<60?'+':''));
+const CONTINENTS=['Eastern Kingdoms','Kalimdor'];
 const INDEX=[];
 for(const [i,e] of Object.entries(G.quests))INDEX.push([plain(e.n),'quest',i,e.n,'Quest'+(e.l?', level '+e.l:'')]);
 for(const [i,e] of Object.entries(G.items))INDEX.push([plain(e[0]),'item',i,e[0],e[4]||e[5]||'Item']);
@@ -228,8 +229,10 @@ P.gear=()=>browser('piece','Gear finder','Gear that drops for your level, with i
    return(!lv||n<=lv&&n>=lv-10)&&(!k.s||e[4]===k.s)&&(!k.q||e[1]>=k.q)&&(!k.a||e[5]===k.a&&!(ARMOR.includes(k.a)&&e[4]==='Back')||ARMOR.includes(k.a)&&SHARED.includes(e[4]))&&(!boss||best(i,true))}).sort((a,b)=>G.items[b][2]-G.items[a][2]||G.items[b][1]-G.items[a][1]||G.items[a][0].localeCompare(G.items[b][0])).map(i=>gearRow(i,boss))};
  });
 P.dungeons=()=>{
- const all=Object.entries(G.dungeons).sort(byName);
- return['Dungeons',`<h1>Dungeons and raids</h1><p class="soft">Bosses in order, with the loot players have recorded from each one.</p><h2>Dungeons</h2><p class="soft">A range like 13–18 comes from Blizzard. A plus, like 16+, is the level the game’s files start that dungeon at.</p>${tiles(all.filter(d=>!d[1][1]))}<h2>Raids</h2>${tiles(all.filter(d=>d[1][1]&&!closed(d[0])))}<h2>Raids that aren’t open yet</h2><p class="soft">These are in the game’s files, but WoW Forever hasn’t opened them.</p>${tiles(all.filter(d=>closed(d[0])))}`];
+ const low=d=>d[1][3]?d[1][3][0]:99,all=Object.entries(G.dungeons).sort((a,b)=>low(a)-low(b)||byName(a,b));
+ const part=(t,a,h)=>a.length?`<h${h}>${t}</h${h}>${tiles(a)}`:'';
+ const lands=CONTINENTS.map((c,n)=>{const own=all.filter(d=>d[1][4]===n&&!closed(d[0]));return `<h2>${c}</h2>${part('Dungeons',own.filter(d=>!d[1][1]),3)}${part('Raids',own.filter(d=>d[1][1]),3)}`}).join('');
+ return['Dungeons',`<h1>Dungeons and raids</h1><p class="soft">Bosses in order, with the loot players have recorded from each one.</p><p class="soft">A range like 13–18 comes from Blizzard. A plus, like 16+, is the level the game’s files start that dungeon at.</p>${lands}<h2>Raids that aren’t open yet</h2><p class="soft">These are in the game’s files, but WoW Forever hasn’t opened them.</p>${CONTINENTS.map((c,n)=>part(c,all.filter(d=>closed(d[0])&&d[1][4]===n),3)).join('')}`];
 };
 P.zones=()=>{
  const by={};for(const e of Object.entries(G.maps))push(by,e[1][1],e);
@@ -304,7 +307,7 @@ P.dungeon=d=>{
   const rows=got.flatMap(i=>Object.keys(G.mobs[i][1]).length?loot(i):[]);
   return `<section class="boss"><h2>${ids[0]?link('npc',ids[0],name||'Boss whose name is not recorded'):esc(name)}</h2>${rows.length?`<p class="soft">From ${count(got.reduce((a,i)=>a+G.mobs[i][0],0),'body','bodies')} looted.</p>${table(['Item','Type','Chance'],rows,8)}`:'<p class="soft">No loot recorded yet.</p>'}</section>`;
  }).join('');
- return[e[0],`<p class="crumb"><a href="#/dungeons">Dungeons</a></p><h1>${esc(e[0])}</h1><p class="soft">${e[1]?'Raid':'Dungeon'}${e[3]?', '+levelOf(e):''}, ${count(e[2].length,'boss','bosses')}</p>${closed(d)?`<p>This raid isn’t open in WoW Forever yet, so nobody has recorded its loot.</p><ul class="steps">${e[2].map(b=>`<li>${esc(b[0])}</li>`).join('')}</ul>`:body}`];
+ return[e[0],`<p class="crumb"><a href="#/dungeons">Dungeons</a></p><h1>${esc(e[0])}</h1><p class="soft">${e[1]?'Raid':'Dungeon'} in ${e[4]?'':'the '}${CONTINENTS[e[4]]}${e[3]?', '+levelOf(e):''}, ${count(e[2].length,'boss','bosses')}</p>${closed(d)?`<p>This raid isn’t open in WoW Forever yet, so nobody has recorded its loot.</p><ul class="steps">${e[2].map(b=>`<li>${esc(b[0])}</li>`).join('')}</ul>`:body}`];
 };
 P.search=t=>{
  const r=search(t||'');
