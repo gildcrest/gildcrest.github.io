@@ -66,7 +66,7 @@ main{padding-top:0}
 .hero h1{font:clamp(32px,4.4vw,50px)/1.12 "Gildcrest",var(--head);color:#ffe2a4;text-shadow:0 3px 0 #2a070e,0 6px 18px #0009;margin:0 0 14px}
 .hero p{font-size:18px;color:#f7e6d4;margin:0;max-width:46ch}
 .hero .words{padding-block:44px;position:relative;z-index:2}
-.ring{display:block;width:100%;height:auto;align-self:end;margin-bottom:-2px;filter:drop-shadow(0 14px 20px #0009)}
+.ring{display:block;width:100%;height:auto;align-self:center;margin-block:18px;filter:drop-shadow(0 14px 20px #0009)}
 .pennant{position:absolute;top:0;width:78px;height:auto}.pennant.l{left:max(14px,calc(50vw - 690px))}.pennant.r{right:max(14px,calc(50vw - 690px))}
 @media(max-width:1400px){.pennant{display:none}}
 .hero input{background:#1a0b0ef2;border:2px solid var(--gold);border-radius:8px;box-shadow:0 6px 18px #0008}
