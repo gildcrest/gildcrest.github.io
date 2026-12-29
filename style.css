@@ -206,3 +206,4 @@ footer .about p{margin-top:12px;max-width:34ch}footer .brand{display:inline-flex
 @media(max-width:720px){#menu{display:inline-flex;order:2}header nav{display:none}header.open nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;padding-top:6px;order:3}header nav a{padding:9px 4px;border:0}header .find{order:2;flex:1 1 0;min-width:0}header{gap:10px 8px}}
 @media(max-width:480px){.ends{grid-template-columns:minmax(0,1fr)}#menu{padding:7px 9px;gap:6px}}
 .odds{white-space:nowrap}
+.map.art text{fill:#fff;stroke:#1a0d0acc;stroke-width:.9;paint-order:stroke}.map.art circle{stroke:#1a0d0a;stroke-width:.9}.map .key .c{margin-left:auto;color:var(--soft);font-size:12px}

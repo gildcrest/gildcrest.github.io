@@ -78,18 +78,19 @@ function resort(b){
 }
 const row=r=>{const c=typeof r==='function'?r():r;return'<tr>'+c.map(x=>x&&x.n!==undefined?`<td class="n">${x.n}</td>`:`<td>${x}</td>`).join('')+'</tr>'};
 const COLORS={start:['var(--start)','Starts here'],turn:['var(--turn)','Turn in here'],step:['var(--step)','Do it here'],spot:['var(--start)','Seen here']};
-// Plain coordinate charts: no game artwork is used.
+// Spots on a picture of the zone's map; a zone without a picture gets a plain grid. Pictures: tools/maps.py
+const MAPART=new Set(G.mapart||[]);
 function charts(sets){
  const by={};
  for(const [kind,pts] of sets)for(const p of pts)if(G.maps[p[0]])push(by,p[0],[kind,p]);
  const order=Object.entries(by).sort((a,b)=>b[1].length-a[1].length);
  return order.slice(0,3).map(([m,pts])=>{
-  let g='';for(let i=1;i<10;i++){g+=`<path d="M${i*15} 0V100M0 ${i*10}H150" stroke="#76584a" stroke-width="${i===5?.5:.25}"/>`;if(i%2===0)g+=`<text x="${i*15+1}" y="4.5">${i*10}</text><text x="1" y="${i*10-1}">${i*10}</text>`}
+  const art=MAPART.has(+m);let g=art?`<image href="img/maps/${m}.webp" width="150" height="100" preserveAspectRatio="none"/>`:'';for(let i=1;i<10;i++){g+=`<path d="M${i*15} 0V100M0 ${i*10}H150" stroke="${art?'#1a0d0a55':'#76584a'}" stroke-width="${i===5?.5:.25}"/>`;if(i%2===0)g+=`<text x="${i*15+1}" y="4.5">${i*10}</text><text x="1" y="${i*10-1}">${i*10}</text>`}
   const kinds=[...new Set(pts.map(p=>p[0]))],rank={step:0,spot:1,turn:2,start:3};
   pts.sort((a,b)=>rank[a[0]]-rank[b[0]]);
   const dots=pts.map(([k,p])=>`<circle cx="${p[1]*.015}" cy="${p[2]*.01}" r="${k==='step'||k==='spot'&&pts.length>6?1.5:k==='turn'?3.4:2.2}" fill="${COLORS[k][0]}" stroke="#150d0c" stroke-width=".6"><title>${COLORS[k][1]}: ${(p[1]/100).toFixed(1)}, ${(p[2]/100).toFixed(1)}</title></circle>`).join('');
   const label=kinds.map(k=>COLORS[k][1]+' at '+pts.filter(p=>p[0]===k).slice(0,3).map(([,p])=>(p[1]/100).toFixed(1)+', '+(p[2]/100).toFixed(1)).join('; ')).join('. ');
-  return `<figure class="map"><figcaption>${link('zone',m,zone(m))}<span class="soft">coordinates, 0 to 100</span></figcaption><svg viewBox="0 0 150 100" role="img" aria-label="${esc(zone(m)+'. '+label)}">${g}${dots}</svg><div class="key">${kinds.map(k=>`<span><i style="background:${COLORS[k][0]}"></i>${COLORS[k][1]}</span>`).join('')}</div></figure>`;
+  return `<figure class="map${art?' art':''}"><figcaption>${link('zone',m,zone(m))}<span class="soft">coordinates, 0 to 100</span></figcaption><svg viewBox="0 0 150 100" role="img" aria-label="${esc(zone(m)+'. '+label)}">${g}${dots}</svg><div class="key">${kinds.map(k=>`<span><i style="background:${COLORS[k][0]}"></i>${COLORS[k][1]}</span>`).join('')}${art?'<span class="c">Map ©&nbsp;Blizzard Entertainment, Inc.</span>':''}</div></figure>`;
  }).join('')+(order.length>3?`<p class="soft">Also in ${order.slice(3).map(([m])=>esc(zone(m))).join(', ')}.</p>`:'');
 }
 const posOf=(k,i)=>(k===2?G.objects[i]?.[1]:G.npcs[i]?.[1])||[];
@@ -478,7 +479,7 @@ P.about=()=>{
  const l=(u,t)=>`<a href="${u}" rel="noopener">${t}</a>`,sa=l('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0'),by=l('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0');
  return['Sources and licenses',`<h1>Sources and licenses</h1><p class="soft">Where everything here comes from, and what we do with it. Data last updated ${new Date(G.meta.built+'T12:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}.</p>
 <div class="doc"> <h2>Why something may be missing</h2><p>WoW Forever is still being mapped by its players. A quest, drop or vendor shows up here once someone has recorded it.${CONTRIBUTE?' <a href="#/contribute">You can help</a>.':''} Some quests have only a name so far, and a few of those may not be in the game yet.${G.meta.unnamedQuests?` Another ${num(G.meta.unnamedQuests)} are known only by number and are left out.`:''} ${num(G.meta.unfinished)} unfinished developer quests are left out.</p>
- <h2>How to read drop chances</h2><p>A chance is the number of bodies that held the item, out of the bodies players looted. The more bodies, the closer it is to the truth. With fewer than ${RATE}, you see the count instead. The maps are plain coordinate grids, the same 0 to 100 numbers as in the game.</p>
+ <h2>How to read drop chances</h2><p>A chance is the number of bodies that held the item, out of the bodies players looted. The more bodies, the closer it is to the truth. With fewer than ${RATE}, you see the count instead. The numbers along a map’s edges are the same 0 to 100 coordinates as in the game.</p>
  <h2>Where the data comes from</h2><ul class="steps">
  <li>${l('https://efficient.games','Efficient Games')} (EG Link): quest and creature names, positions, quest givers, quest objectives, vendors and boss fights. ${by}. Changed here: selected, rounded and combined with the sources below. <a href="licenses/eg-link.txt">License</a></li>
  <li>${l('https://github.com/valcheffnet/DropTables','Forever Drop Tables')} contributors: drop counts. ${sa}. It includes Blackthornes Farmer (MIT), EG Link and ${l('https://everloot.app','Everloot')} data. Changed here: counts turned into chances. <a href="licenses/drop-tables.txt">Full notice</a></li>
@@ -488,7 +489,8 @@ P.about=()=>{
  <li>Level ranges of the new dungeons: ${l('https://worldofwarcraft.blizzard.com/en-us/news/24301455','Blizzard’s announcement')}.</li>
  <li>Item, zone and dungeon names, and the other dungeon levels, come from the WoW Forever game client, through ${l('https://wago.tools','wago.tools')}. They belong to Blizzard Entertainment.</li>
  <li>The WoW Forever logo in the menu is a trademark of Blizzard Entertainment, Inc. It is only there as a link to Blizzard’s website.</li>${LOOK?`
- <li>The pictures of gear on a character are in-game screenshots taken for this site. ${COPY} They are not covered by the license below.</li>`:''}</ul>
+ <li>The pictures of gear on a character are in-game screenshots taken for this site. ${COPY} They are not covered by the license below.</li>`:''}${MAPART.size?`
+ <li>The zone maps are in-game screenshots taken for this site. ${COPY} They are not covered by the license below.</li>`:''}</ul>
  <p>The combined data on this site is shared under ${sa}. The heading font is Cinzel Decorative by Natanael Gama (<a href="licenses/cinzel-ofl.txt">Open Font License</a>).</p>
  <h2>Your privacy</h2><p>This site sets no cookies, has no ads and does not track you. The level and armor you pick on the front page are saved in your own browser and never sent to us.</p>
  <p>If you <a href="#/bug">report a bug</a>, we keep what you typed and the day it arrived, for up to 180 days. It goes to the Gildcrest team, also in a private channel on our Discord.</p>${CONTRIBUTE?`
