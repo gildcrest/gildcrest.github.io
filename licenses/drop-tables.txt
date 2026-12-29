@@ -28,7 +28,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-It includes EG Link output, recorded by players on WoW Forever, Efficient Games, https://efficient.games, under the CC BY 4.0 license: https://github.com/JIVESCORP/eg-link-output-wowf/tree/7ae4f66e7c4d73f371a40a4108e64f7e21739cb1/data/wowf.
+It includes EG Link output, recorded by players on WoW Forever, Efficient Games, https://efficient.games, under the CC BY 4.0 license: https://github.com/JIVESCORP/eg-link-output-wowf/tree/c98f75e483a30efe6d0e7aa324687a384dd337cb/data/wowf.
 
 Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/). Drop Tables changed it: only corpses looted solo and
