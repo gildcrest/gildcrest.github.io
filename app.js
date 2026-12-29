@@ -36,7 +36,7 @@ const quest=q=>link('quest',q,G.quests[q].n);
 const npcName=i=>G.npcs[i]?.[0]||'';
 const at=p=>`${zone(p[0])} (${(p[1]/100).toFixed(1)}, ${(p[2]/100).toFixed(1)})`;
 function npc(i){
- const n=G.npcs[i];if(!n)return'someone whose name is not recorded';
+ const n=G.npcs[i];if(!n)return'<span class="soft">Unknown creature</span>';
  return link('npc',i,n[0]||'Unnamed creature '+i);
 }
 function thing(k,i){
@@ -46,18 +46,36 @@ function thing(k,i){
 const who=(k,i)=>k===2?thing(k,i):npc(i)+(G.npcs[i]?.[1][0]?` <span class="soft">in ${esc(at(G.npcs[i][1][0]))}</span>`:'');
 function money(c){const g=Math.floor(c/1e4),s=Math.floor(c%1e4/100),r=c%100;return[g&&g+'g',s&&s+'s',r&&r+'c'].filter(Boolean).join(' ')||'0c'}
 function chance(h,k){
- if(k<RATE)return `seen ${count(h,'time')} in ${k}`;
- const p=h/k*100;return `<span class="bar" style="width:${Math.max(2,p*.6)}px"></span>${p>=10?p.toFixed(0):p>=1?p.toFixed(1):p<.1?'under 0.1':p.toFixed(1)}%`;
+ if(k<RATE)return `<span class="soft" title="Too few looted for a percentage">${h} of ${k} looted</span>`;
+ const p=h/k*100;return `<span class="odds"><span class="bar" style="width:${Math.max(2,p*.6)}px"></span>${p>=10?p.toFixed(0):p>=1?p.toFixed(1):p<.1?'under 0.1':p.toFixed(1)}%</span>`;
 }
 
 /* ---- pieces ---- */
 function table(head,rows,step=60){
  if(!rows.length)return'<p class="soft">Nothing matches.</p>';
  const id='t'+table.n++;table.rows[id]=[rows,step,step];
- const th=head.map(h=>`<th${h[0]==='>'?' class="n"':''}>${esc(h.replace('>',''))}</th>`).join('');
+ const th=head.map((h,n)=>`<th${h[0]==='>'?' class="n"':''}>${rows.length>2?`<button type="button" data-sort="${id}.${n}">${esc(h.replace('>',''))}</button>`:esc(h.replace('>',''))}</th>`).join('');
  return `<div class="scroll"><table id="${id}"><thead><tr>${th}</tr></thead><tbody>${rows.slice(0,step).map(row).join('')}</tbody></table></div>${rows.length>step?`<button data-more="${id}">Show more (${num(rows.length-step)} left)</button>`:''}`;
 }
 table.n=0;table.rows={};
+// What a cell sorts by: money in copper, a chance as its share, a number, or its plain text.
+const sortKey=x=>{
+ const t=String(x&&x.n!==undefined?x.n:x).replace(/<[^>]*>/g,' ').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim();let m;
+ if(!t||/^Not (recorded|measured)/.test(t)||t==='Unknown creature')return null;
+ if(/^(\d+g ?)?(\d+s ?)?(\d+c)?( for \d+)?$/.test(t)&&/\d[gsc]/.test(t)){m=k=>+(t.match(new RegExp('(\\d+)'+k))?.[1]||0);return(m('g')*1e4+m('s')*100+m('c'))/(+(t.match(/for (\d+)/)?.[1]||1))}
+ if(m=t.match(/^(\d+) of (\d+) looted$/))return m[1]/m[2]*100-1e3; // too few to trust: after every percentage
+ if(m=t.match(/^(under )?([\d.]+)%$/))return +m[2]-(m[1]?.01:0);
+ return /^[\d,]+$/.test(t)?+t.replace(/,/g,''):t.toLowerCase();
+};
+function resort(b){
+ const [id,n]=b.dataset.sort.split('.'),t=table.rows[id],th=b.parentElement,was=th.getAttribute('aria-sort');
+ const keyed=t[0].map(r=>[r,sortKey((typeof r==='function'?r():r)[n])]),nums=keyed.some(k=>typeof k[1]==='number');
+ const up=was?was!=='ascending':!nums; // numbers start with the highest
+ keyed.sort((a,b)=>a[1]===null?b[1]===null?0:1:b[1]===null?-1:(typeof a[1]===typeof b[1]?a[1]<b[1]?-1:a[1]>b[1]?1:0:typeof a[1]==='number'?-1:1)*(up?1:-1));
+ t[0]=keyed.map(k=>k[0]);
+ for(const x of th.parentElement.children)x.removeAttribute('aria-sort');th.setAttribute('aria-sort',up?'ascending':'descending');
+ document.querySelector('#'+id+' tbody').innerHTML=t[0].slice(0,t[1]).map(row).join('');
+}
 const row=r=>{const c=typeof r==='function'?r():r;return'<tr>'+c.map(x=>x&&x.n!==undefined?`<td class="n">${x.n}</td>`:`<td>${x}</td>`).join('')+'</tr>'};
 const COLORS={start:['var(--start)','Starts here'],turn:['var(--turn)','Turn in here'],step:['var(--step)','Do it here'],spot:['var(--start)','Seen here']};
 // Plain coordinate charts: no game artwork is used.
@@ -174,7 +192,7 @@ browser.keep={};
 const LEVELS=['1-10','11-20','21-30','31-40','41-50','51-60'];
 const level=(name,cur)=>`<label>Level<select name="${name}">${opt('','Any',cur)}${LEVELS.map(l=>opt(l,l.replace('-',' to '),cur)).join('')}</select></label>`;
 const inside=(l,r)=>{if(!r)return true;const [a,b]=r.split('-');return l>=a&&l<=b};
-const questRow=q=>()=>{const e=G.quests[q];return[quest(q),{n:e.l||''},{n:e.m||''},e.z?link('zone',e.z,zone(e.z)):'<span class="soft">not recorded</span>']};
+const questRow=q=>()=>{const e=G.quests[q];return[quest(q),{n:e.l||''},{n:e.m||''},e.z?link('zone',e.z,zone(e.z)):'<span class="soft">Not recorded</span>']};
 const QHEAD=['Quest','>Level','>Needs level','Zone'];
 const byLevel=(a,b)=>(G.quests[a].l||99)-(G.quests[b].l||99)||G.quests[a].n.localeCompare(G.quests[b].n);
 P.quests=l=>{if(LEVELS.includes(l))browser.keep.quest={l};return browser('quest','Quests','Where each quest starts, what it asks for and where to turn it in.',
@@ -196,7 +214,7 @@ const kinds=[...new Set(GEAR.map(i=>G.items[i][5]))].filter(t=>!ARMOR.includes(t
 const gearSlots=[...new Set(GEAR.map(i=>G.items[i][4]))].sort();
 const gearRow=(i,boss)=>()=>{
  const e=G.items[i],[n,c,k]=best(i,boss),more=droppedBy[i].filter(d=>!boss||bossOf[d[0]]).length-1;
- const place=bossOf[n]?link('dungeon',bossOf[n][0],G.dungeons[bossOf[n][0]][0]):G.npcs[n]?.[1][0]?link('zone',G.npcs[n][1][0][0],zone(G.npcs[n][1][0][0])):'<span class="soft">not recorded</span>';
+ const place=bossOf[n]?link('dungeon',bossOf[n][0],G.dungeons[bossOf[n][0]][0]):G.npcs[n]?.[1][0]?link('zone',G.npcs[n][1][0][0],zone(G.npcs[n][1][0][0])):'<span class="soft">Not recorded</span>';
  return[item(i),{n:e[2]||''},{n:e[3]||''},esc([e[4],e[5]==='Miscellaneous'?'':e[5]].filter(Boolean).join(', ')),npc(n)+(more?` <span class="soft">and ${num(more)} more</span>`:''),place,chance(c,k)];
 };
 P.gear=t=>{const [l,a]=(t||'').split('.');if(+l)browser.keep.piece={l,...(ARMOR.includes(a)?{a}:{})};return browser('piece','Gear finder','Gear that drops for your level, with its best recorded source. Quest rewards and crafted gear are not in here.',
@@ -204,7 +222,7 @@ P.gear=t=>{const [l,a]=(t||'').split('.');if(+l)browser.keep.piece={l,...(ARMOR.
  k=>{
   const lv=+k.l||0,boss=k.w==='d';
   return{head:['Item','>Item level','>Needs level','Type','Best source','Where','Chance'],rows:GEAR.filter(i=>{const e=G.items[i],n=e[3]||0;
-   return(!lv||n<=lv&&n>=lv-10)&&(!k.s||e[4]===k.s)&&(!k.q||e[1]>=k.q)&&(!k.a||e[5]===k.a&&!(ARMOR.includes(k.a)&&e[4]==='Back')||ARMOR.includes(k.a)&&SHARED.includes(e[4]))&&(!boss||best(i,true))}).sort((a,b)=>G.items[b][2]-G.items[a][2]||G.items[b][1]-G.items[a][1]||G.items[a][0].localeCompare(G.items[b][0])).map(i=>gearRow(i,boss))};
+   return(!lv||n<=lv&&n>=lv-10)&&(!k.s||e[4]===k.s)&&(!k.q||e[1]>=k.q)&&(!k.a||e[5]===k.a&&!(ARMOR.includes(k.a)&&e[4]==='Back')||ARMOR.includes(k.a)&&SHARED.includes(e[4]))&&(!boss||best(i,true))}).sort((a,b)=>!!npcName(best(b,boss)[0])-!!npcName(best(a,boss)[0])||G.items[b][2]-G.items[a][2]||G.items[b][1]-G.items[a][1]||G.items[a][0].localeCompare(G.items[b][0])).map(i=>gearRow(i,boss))};
  });};
 /* ---- front page: a plan for your level, something new each day, and a quiz ---- */
 const ME={l:20,a:''};
@@ -293,16 +311,24 @@ P.dungeons=()=>{
  const lands=CONTINENTS.map((c,n)=>{const own=all.filter(d=>d[1][4]===n&&!closed(d[0]));return `<h2>${c}</h2>${part('Dungeons',own.filter(d=>!d[1][1]),3)}${part('Raids',own.filter(d=>d[1][1]),3)}`}).join('');
  return['Dungeons',`<h1>Dungeons and raids</h1><p class="soft">Bosses in order, with the loot players have recorded from each one.</p><p class="soft">A range like 13–18 comes from Blizzard. A plus, like 16+, is the level the game’s files start that dungeon at.</p>${lands}<h2>Raids that aren’t open yet</h2><p class="soft">These are in the game’s files, but WoW Forever hasn’t opened them.</p>${CONTINENTS.map((c,n)=>part(c,all.filter(d=>closed(d[0])&&d[1][4]===n),3)).join('')}`];
 };
+// The narrowest range of levels that holds 60% of a zone's quests. Too wide to help (cities): no range.
+const zoneLevels=m=>{
+ const l=(zoneQuests[m]||[]).map(q=>G.quests[q].l).filter(Boolean).sort((a,b)=>a-b),n=Math.ceil(l.length*.6);if(l.length<8)return null;
+ let r=[l[0],l[n-1]];for(let i=1;i+n<=l.length;i++)if(l[i+n-1]-l[i]<r[1]-r[0])r=[l[i],l[i+n-1]];
+ return r[1]-r[0]>20?null:r;
+};
 P.zones=()=>{
  const by={};for(const e of Object.entries(G.maps))push(by,e[1][1],e);
- return['Zones',`<h1>Zones</h1>${Object.keys(by).sort().map(c=>`<h2>${esc(c)}</h2>${list(by[c].sort(byName).map(([m,e])=>[link('zone',m,e[0]),count((zoneQuests[m]||[]).length,'quest')]))}`).join('')}`];
+ const card=([m,e])=>{const l=zoneLevels(m);return `<li><a class="place" href="#/zone/${m}"><b>${esc(e[0])}</b><span>${l?`Mostly level ${l[0]===l[1]?l[0]:l[0]+'–'+l[1]}`:(zoneQuests[m]||[]).length<8?'Few quests recorded':'Many levels'}</span><em>${count((zoneQuests[m]||[]).length,'quest')}</em></a></li>`};
+ const low=m=>zoneLevels(m)?.[0]??99;
+ return['Zones',`<h1>Zones</h1><p class="soft">Lowest levels first. The levels are where most of a zone’s recorded quests fall.</p>${Object.keys(by).sort().map(c=>`<h2>${esc(c)}</h2><ul class="places">${by[c].sort((a,b)=>low(a[0])-low(b[0])||byName(a,b)).map(card).join('')}</ul>`).join('')}`];
 };
 P.zone=m=>{
  const e=G.maps[m];if(!e)return;
  const q=(zoneQuests[m]||[]).slice().sort(byLevel);
  const pts=q.flatMap(i=>[...(G.quests[i].s||[]).flatMap(([k,n])=>posOf(k,n)),...(G.quests[i].rs||[])]).filter(p=>p[0]==m);
  const sellers=Object.keys(shop).filter(n=>npcName(n)&&G.npcs[n][1][0]?.[0]==m).sort((a,b)=>npcName(a).localeCompare(npcName(b)));
- return[e[0],`<p class="crumb"><a href="#/zones">Zones</a> / ${esc(e[1])}</p><h1>${esc(e[0])}</h1><div class="split"><div><h2>Quests</h2>${q.length?table(QHEAD.slice(0,3),q.map(i=>()=>questRow(i)().slice(0,3))):'<p class="soft">No quests recorded here yet.</p>'}</div><aside>${charts([['start',pts]])}${sellers.length?`<h2>Vendors</h2><p>${sellers.map(npc).join(', ')}</p>`:''}</aside></div>`];
+ const lv=zoneLevels(m);return[e[0],`<p class="crumb"><a href="#/zones">Zones</a> / ${esc(e[1])}</p><h1>${esc(e[0])}</h1><ul class="facts"><li><b>${count(q.length,'quest')}</b></li>${lv?`<li>Mostly level <b>${lv[0]===lv[1]?lv[0]:lv.join('–')}</b></li>`:''}${sellers.length?`<li><b>${count(sellers.length,'vendor')}</b></li>`:''}</ul><div class="split"><div><h2>Quests</h2>${q.length?table(QHEAD.slice(0,3),q.map(i=>()=>questRow(i)().slice(0,3))):'<p class="soft">No quests recorded here yet.</p>'}</div><aside>${charts([['start',pts]])}${sellers.length?`<h2>Vendors</h2><p>${sellers.map(npc).join(', ')}</p>`:''}</aside></div>`];
 };
 P.quest=q=>{
  const e=G.quests[q];if(!e)return;
@@ -323,7 +349,7 @@ P.quest=q=>{
  const map=charts([['step',todo],['turn',pts(e.e,e.re)],['start',pts(e.s,e.rs)]]);
  const wiki=!e.s&&e.rs||!e.e&&e.re;
  return[e.n,`<p class="crumb"><a href="#/quests">Quests</a>${e.z?' / '+link('zone',e.z,zone(e.z)):''}</p><h1>${esc(e.n)}</h1><ul class="facts">${e.l?`<li>Level <b>${e.l}</b></li>`:''}${e.m?`<li>From level <b>${e.m}</b></li>`:''}<li>Quest ID <b>${q}</b></li></ul>
- <div class="split"><div><h2>Starts with</h2><p>${places(e.s,e.rs)}</p>${e.o?`<h2>What to do</h2><ul class="steps">${e.o.map(step).join('')}</ul>`:''}<h2>Turn in to</h2><p>${places(e.e,e.re)}</p>
+ <div class="split"><div><div class="ends"><section class="card start"><h2>Starts with</h2><p>${places(e.s,e.rs)}</p></section><section class="card turn"><h2>Turn in to</h2><p>${places(e.e,e.re)}</p></section></div>${e.o?`<h2>What to do</h2><ul class="steps">${e.o.map(step).join('')}</ul>`:''}
  ${questLine(q)}
  ${wiki?'<p class="note">Players have not recorded every spot for this quest. Some come from Warcraft Wiki and may be slightly off.</p>':''}</div><aside>${map||'<p class="note">No spots recorded for this quest yet.</p>'}</aside></div>`];
 };
@@ -333,12 +359,12 @@ P.item=i=>{
  const qd=Object.entries(G.questdrops[i]||{}).sort((a,b)=>(b[1]?b[1][0]/b[1][1]:0)-(a[1]?a[1][0]/a[1][1]:0)||!!npcName(b[0])-!!npcName(a[0]));
  const v=(soldBy[i]||[]).slice().sort((a,b)=>!!b[1]-!!a[1]||!!npcName(b[0])-!!npcName(a[0])||npcName(a[0]).localeCompare(npcName(b[0])));
  const obj=(G.questobjects[i]||[]).flatMap(o=>posOf(2,o));
- const place=n=>bossOf[n]?link('dungeon',bossOf[n][0],G.dungeons[bossOf[n][0]][0]):G.npcs[n]?.[1][0]?link('zone',G.npcs[n][1][0][0],zone(G.npcs[n][1][0][0])):'<span class="soft">not recorded</span>';
+ const place=n=>bossOf[n]?link('dungeon',bossOf[n][0],G.dungeons[bossOf[n][0]][0]):G.npcs[n]?.[1][0]?link('zone',G.npcs[n][1][0][0],zone(G.npcs[n][1][0][0])):'<span class="soft">Not recorded</span>';
  const vendor=n=>npcName(n)?npc(n):`<a href="#/npc/${n}">Vendor ${n}</a>`;
  let h='';
  if(d.length)h+=`<h2>Dropped by</h2>${table(['Creature','Where','Chance','>Bodies looted'],d.map(([n,c,k])=>()=>[npc(n),place(n),chance(c,k),{n:num(k)}]),25)}`;
- if(qd.length)h+=`<h2>Quest drop from</h2>${table(['Creature','Where','Chance'],qd.map(([n,r])=>()=>[npc(n),place(n),r?chance(r[0],r[1]):'<span class="soft">not measured</span>']),25)}`;
- if(v.length)h+=`<h2>Sold by</h2>${table(['Vendor','Where','>Price'],v.map(([n,p])=>()=>[vendor(n),G.npcs[n]?.[1][0]?esc(at(G.npcs[n][1][0])):'<span class="soft">not recorded</span>',{n:p?money(p[0])+(p[1]>1?' for '+p[1]:''):''}]),25)}`;
+ if(qd.length)h+=`<h2>Quest drop from</h2>${table(['Creature','Where','Chance'],qd.map(([n,r])=>()=>[npc(n),place(n),r?chance(r[0],r[1]):'<span class="soft">Not measured</span>']),25)}`;
+ if(v.length)h+=`<h2>Sold by</h2>${table(['Vendor','Where','>Price'],v.map(([n,p])=>()=>[vendor(n),G.npcs[n]?.[1][0]?esc(at(G.npcs[n][1][0])):'<span class="soft">Not recorded</span>',{n:p?money(p[0])+(p[1]>1?' for '+p[1]:''):''}]),25)}`;
  h+=setNote(i);
  if(wantedBy[i])h+=`<h2>Needed for</h2><p>${wantedBy[i].map(quest).join('<br>')}</p>`;
  return[e[0],`<p class="crumb"><a href="#/items">Items</a></p><h1 class="q${e[1]}">${esc(e[0])}</h1><ul class="facts"><li><b>${QUALITY[e[1]]||''}</b></li>${[e[4],e[5]].filter((x,n,a)=>x&&a.indexOf(x)===n).map(x=>`<li><b>${esc(x)}</b></li>`).join('')}${e[2]?`<li>Item level <b>${e[2]}</b></li>`:''}${e[3]?`<li>Needs level <b>${e[3]}</b></li>`:''}${e[6]?`<li>Sells to vendors for <b>${money(e[6])}</b></li>`:''}<li>Item ID <b>${i}</b></li>${view3d(i)?`<li>${view3d(i)}</li>`:''}${SLOTS.some((_,s)=>fits(s,i))?`<li><a href="#/armory/add-${i}">Add to Armory</a></li>`:''}</ul>${obj.length||pictured(i)?`<div class="split"><div>${h}</div><aside>${pictured(i)?`<figure class="map worn">${stage([i],e[0]+' on a '+LOOK.n,pictured(i)===2)}<figcaption class="soft">On a ${esc(LOOK.n)}${pictured(i)===2?', from behind':''}. Screenshot ©&nbsp;Blizzard Entertainment, Inc.</figcaption></figure>`:''}${charts([['spot',obj]])}</aside></div>`:h||'<p class="note">No source recorded yet.</p>'}`];
@@ -353,20 +379,20 @@ P.npc=n=>{
  let h='';
  const qs=(t,a)=>a?`<h2>${t}</h2><p>${[...new Set(a)].sort(byLevel).map(quest).join('<br>')}</p>`:'';
  h+=qs('Starts quests',starts[n])+qs('Takes quests',ends[n])+qs('Needed for',targetOf[n]);
- if(qi.length)h+=`<h2>Quest drops</h2>${table(['Item','Chance'],qi.map(([i,r])=>()=>[item(i),r?chance(r[0],r[1]):'<span class="soft">not measured</span>']))}`;
+ if(qi.length)h+=`<h2>Quest drops</h2>${table(['Item','Chance'],qi.map(([i,r])=>()=>[item(i),r?chance(r[0],r[1]):'<span class="soft">Not measured</span>']))}`;
  if(l.length)h+=`<h2>Drops</h2><p class="soft">From ${count(G.mobs[n][0],'body','bodies')} players looted.</p>${table(['Item','Type','Chance'],l,40)}`;
  if(s.length)h+=`<h2>Sells</h2>${table(['Item','Type','>Price'],s.slice().sort((a,b)=>G.items[a[0]][0].localeCompare(G.items[b[0]][0])).map(([i,p])=>()=>[item(i),esc(G.items[i][4]||G.items[i][5]),{n:p?money(p[0])+(p[1]>1?' for '+p[1]:''):''}]),40)}`;
  const map=charts([['spot',e[1]]]);
- return[e[0]||'Unnamed creature',`<p class="crumb">${b?link('dungeon',b[0],G.dungeons[b[0]][0]):e[1][0]?link('zone',e[1][0][0],zone(e[1][0][0])):'Creature'}</p><h1>${esc(e[0]||'Unnamed creature '+n)}</h1>${e[0]?'':'<p class="note">Players have recorded this creature, but its name is not in the data yet.</p>'}<ul class="facts">${b?'<li><b>Boss</b></li>':''}<li>Creature ID <b>${n}</b></li></ul><div class="split"><div>${h||'<p class="soft">Nothing else recorded yet.</p>'}</div><aside>${map||(b?'':'<p class="note">No position recorded yet.</p>')}</aside></div>`];
+ return[e[0]||'Unnamed creature',`<p class="crumb">${b?'<a href="#/dungeons">Dungeons</a> / '+link('dungeon',b[0],G.dungeons[b[0]][0]):e[1][0]?'<a href="#/zones">Zones</a> / '+link('zone',e[1][0][0],zone(e[1][0][0])):'Creature'}</p><h1>${esc(e[0]||'Unnamed creature '+n)}</h1>${e[0]?'':'<p class="note">Players have recorded this creature, but its name is not in the data yet.</p>'}<ul class="facts">${b?'<li><b>Boss</b></li>':''}<li>Creature ID <b>${n}</b></li></ul>${map?`<div class="split"><div>${h||'<p class="note">Nothing else recorded yet.</p>'}</div><aside>${map}</aside></div>`:(h||'<p class="note">Nothing else recorded yet.</p>')+(b?'':'<p class="note gap">Nobody has recorded where this creature stands yet.</p>')}`];
 };
 P.dungeon=d=>{
  const e=G.dungeons[d];if(!e)return;
- const body=e[2].map(([name,ids])=>{
+ const body=e[2].map(([name,ids],n)=>{
   const got=ids.filter(i=>G.mobs[i]);
   const rows=got.flatMap(i=>Object.keys(G.mobs[i][1]).length?loot(i):[]);
-  return `<section class="boss"><h2>${ids[0]?link('npc',ids[0],name||'Boss whose name is not recorded'):esc(name)}</h2>${rows.length?`<p class="soft">From ${count(got.reduce((a,i)=>a+G.mobs[i][0],0),'body','bodies')} looted.</p>${table(['Item','Type','Chance'],rows,8)}`:'<p class="soft">No loot recorded yet.</p>'}</section>`;
+  return `<section class="boss" id="boss${n}"><h2>${ids[0]?link('npc',ids[0],name||'Unnamed boss'):esc(name)}</h2>${rows.length?`<p class="soft">From ${count(got.reduce((a,i)=>a+G.mobs[i][0],0),'body','bodies')} looted.</p>${table(['Item','Type','Chance'],rows,8)}`:'<p class="soft">No loot recorded yet.</p>'}</section>`;
  }).join('');
- return[e[0],`<p class="crumb"><a href="#/dungeons">Dungeons</a></p><h1>${esc(e[0])}</h1><p class="soft">${e[1]?'Raid':'Dungeon'} in ${e[4]?'':'the '}${CONTINENTS[e[4]]}${e[3]?', '+levelOf(e):''}, ${count(e[2].length,'boss','bosses')}</p>${closed(d)?`<p>This raid isn’t open in WoW Forever yet, so nobody has recorded its loot.</p><ul class="steps">${e[2].map(b=>`<li>${esc(b[0])}</li>`).join('')}</ul>`:body}`];
+ return[e[0],`<p class="crumb"><a href="#/dungeons">Dungeons</a></p><h1>${esc(e[0])}</h1><p class="soft">${e[1]?'Raid':'Dungeon'} in ${e[4]?'':'the '}${CONTINENTS[e[4]]}${e[3]?', '+levelOf(e):''}, ${count(e[2].length,'boss','bosses')}</p>${closed(d)?`<p>This raid isn’t open in WoW Forever yet, so nobody has recorded its loot.</p><ul class="steps">${e[2].map(b=>`<li>${esc(b[0])}</li>`).join('')}</ul>`:(e[2].length>2?`<nav class="jump" aria-label="Bosses">${e[2].map((b,n)=>`<a href="#boss${n}" data-jump="boss${n}">${esc(b[0]||'Unnamed boss')}</a>`).join('')}</nav>`:'')+body}`];
 };
 P.search=t=>{
  const r=search(t||'');
@@ -374,13 +400,12 @@ P.search=t=>{
 };
 P.addon=()=>{
  let notes='',open=false;const shut=()=>{if(open){notes+='</ul>';open=false}};
- for(const l of G.meta.notes){if(!l)continue;if(l.startsWith('- ')){if(!open){notes+='<ul class="steps">';open=true}notes+=`<li>${esc(l.slice(2))}</li>`}else{shut();notes+=`<h3>${esc(l)}</h3>`}}shut();
+ for(const l of G.meta.notes){if(!l)continue;if(l.startsWith('- ')){if(!open){notes+='<ul class="steps">';open=true}notes+=`<li>${esc(l.slice(2))}</li>`}else{shut();notes+=`${notes?'</section>':''}<section><h3>${esc(l)}</h3>`}}shut();if(notes)notes+='</section>';
  const F=[['Questing','Map and minimap pins for your quests, a Duty List with drop rates and turn-ins, and an arrow to your next step.'],['Dungeons and groups','Inside maps with floors, bosses that tick off as they fall, and a group finder that reads chat.'],['Combat','A one-button rotation with a priority list for every spec, a damage meter, a threat meter on nameplates, and tools for all nine classes.'],['Gear and gold','Green arrows on better gear, a Gear Finder, an Auction Center with price history, and vendor restocking.'],['Professions','Leveling guides ranked by cost per skill point.'],['The interface itself','Matching unit frames, action bars, bags, chat, character sheet and shop windows.']];
- return['The addon',`<h1>Gildcrest UI</h1><p>A complete interface for WoW Forever that needs no other addons. The newest version is ${esc(G.meta.version)}.</p><p><a class="cta" href="https://www.curseforge.com/wow/addons/gildcrest-ui" rel="noopener">Get it on CurseForge</a>${DISCORD?` <a class="cta discord" href="${DISCORD}" rel="noopener">Join the Discord</a></p><p class="soft">Ask questions, report bugs and look things up with <code>/quest</code>, <code>/item</code> and <code>/boss</code>.`:''}</p>
- <p>Something not working? <a href="#/bug">Report a bug</a>.</p>
- <div class="perks">${F.map(([a,b])=>`<section class="card"><h3>${a}</h3><p>${b}</p></section>`).join('')}</div>
- <h2>Getting started</h2><ol class="steps"><li>Install Gildcrest UI and restart the game.</li><li>Type <code>/gc</code> or click the Gildcrest button on the minimap.</li><li>Type <code>/gc help</code> for every command.</li></ol>
- <h2>What’s new in ${esc(G.meta.version)}</h2>${notes}`];
+ return['The addon',`<h1>Gildcrest UI</h1><p class="soft">A complete interface for WoW Forever that needs no other addons.</p><ul class="facts"><li>Newest version <b>${esc(G.meta.version)}</b></li><li><b>Free</b> on CurseForge</li></ul><div class="get"><p><a class="cta" href="https://www.curseforge.com/wow/addons/gildcrest-ui" rel="noopener">Get it on CurseForge</a>${DISCORD?` <a class="cta discord" href="${DISCORD}" rel="noopener">Join the Discord</a></p><p class="soft">Ask questions, report bugs and look things up with <code>/quest</code>, <code>/item</code> and <code>/boss</code>.`:''} Something not working? <a href="#/bug">Report a bug</a>.</p></div>
+ <div class="perks">${F.map(([a,b],k)=>`<section class="card">${glyph([13,6,2,7,15,0][k])}<h3>${a}</h3><p>${b}</p></section>`).join('')}</div>
+ <h2>Getting started</h2><ol class="begin"><li><span>Install Gildcrest UI and restart the game.</span></li><li><span>Type <code>/gc</code> or click the Gildcrest button on the minimap.</span></li><li><span>Type <code>/gc help</code> for every command.</span></li></ol>
+ <h2>What’s new in ${esc(G.meta.version)}</h2><div class="notes">${notes}</div>`];
 };
 // Where contributions are sent. Empty = the page explains itself but can't send yet.
 // The same address must be in connect-src in index.html.
@@ -451,8 +476,8 @@ P.bug=()=>['Report a bug',`<h1>Report a bug</h1><p class="soft">Tell us what wen
 }];
 P.about=()=>{
  const l=(u,t)=>`<a href="${u}" rel="noopener">${t}</a>`,sa=l('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0'),by=l('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0');
- return['Sources and licenses',`<h1>Sources and licenses</h1><p>Last rebuilt ${esc(G.meta.built)}. The site does not update by itself.</p>
- <h2>Why something may be missing</h2><p>WoW Forever is still being mapped by its players. A quest, drop or vendor shows up here once someone has recorded it.${CONTRIBUTE?' <a href="#/contribute">You can help</a>.':''} Some quests have only a name so far, and a few of those may not be in the game yet.${G.meta.unnamedQuests?` Another ${num(G.meta.unnamedQuests)} are known only by number and are left out.`:''} ${num(G.meta.unfinished)} unfinished developer quests are left out.</p>
+ return['Sources and licenses',`<h1>Sources and licenses</h1><p class="soft">Where everything here comes from, and what we do with it. Data last updated ${new Date(G.meta.built+'T12:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}.</p>
+<div class="doc"> <h2>Why something may be missing</h2><p>WoW Forever is still being mapped by its players. A quest, drop or vendor shows up here once someone has recorded it.${CONTRIBUTE?' <a href="#/contribute">You can help</a>.':''} Some quests have only a name so far, and a few of those may not be in the game yet.${G.meta.unnamedQuests?` Another ${num(G.meta.unnamedQuests)} are known only by number and are left out.`:''} ${num(G.meta.unfinished)} unfinished developer quests are left out.</p>
  <h2>How to read drop chances</h2><p>A chance is the number of bodies that held the item, out of the bodies players looted. The more bodies, the closer it is to the truth. With fewer than ${RATE}, you see the count instead. The maps are plain coordinate grids, the same 0 to 100 numbers as in the game.</p>
  <h2>Where the data comes from</h2><ul class="steps">
  <li>${l('https://efficient.games','Efficient Games')} (EG Link): quest and creature names, positions, quest givers, quest objectives, vendors and boss fights. ${by}. Changed here: selected, rounded and combined with the sources below. <a href="licenses/eg-link.txt">License</a></li>
@@ -468,7 +493,7 @@ P.about=()=>{
  <h2>Your privacy</h2><p>This site sets no cookies, has no ads and does not track you. The level and armor you pick on the front page are saved in your own browser and never sent to us.</p>
  <p>If you <a href="#/bug">report a bug</a>, we keep what you typed and the day it arrived, for up to 180 days. It goes to the Gildcrest team, also in a private channel on our Discord.</p>${CONTRIBUTE?`
  <p>If you use the <a href="#/contribute">Contribute</a> page, we keep the text you send, the day it arrived and a scrambled form of its random number.</p>`:''}
- <p>To stop spam, the mailbox (run on Cloudflare) also keeps a scrambled code made from your internet address, and deletes it within a few days. We never store the address itself.</p>`];
+ <p>To stop spam, the mailbox (run on Cloudflare) also keeps a scrambled code made from your internet address, and deletes it within a few days. We never store the address itself.</p></div>`];
 };
 
 if(CONTRIBUTE)for(const e of document.querySelectorAll('[data-contribute]'))e.hidden=false;else delete P.contribute;
@@ -602,6 +627,8 @@ function show(){
  document.getElementById('find').hidden=page==='';scrollTo(0,0);
 }
 main.addEventListener('click',e=>{
+ const by=e.target.closest?.('[data-sort]');if(by)return resort(by);
+ const jump=e.target.closest?.('[data-jump]');if(jump){e.preventDefault();const to=document.getElementById(jump.dataset.jump);to.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});to.querySelector('h2 a')?.focus({preventScroll:true});return}
  const id=e.target.dataset?.more;if(!id)return;
  const t=table.rows[id],next=t[0].slice(t[1],t[1]+t[2]);t[1]+=t[2];
  document.querySelector('#'+id+' tbody').insertAdjacentHTML('beforeend',next.map(row).join(''));
@@ -610,4 +637,6 @@ main.addEventListener('click',e=>{
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus()});
 if(DISCORD){for(const a of document.querySelectorAll('[data-discord]')){a.href=DISCORD;a.hidden=false}document.querySelector('[data-discord-row]').hidden=false}
 wire(document.getElementById('q'),document.getElementById('hits'));
-addEventListener('hashchange',()=>{show();main.focus({preventScroll:true})});show();
+const menu=document.getElementById('menu'),head=document.querySelector('header');
+menu.addEventListener('click',()=>menu.setAttribute('aria-expanded',head.classList.toggle('open')));
+addEventListener('hashchange',()=>{head.classList.remove('open');menu.setAttribute('aria-expanded','false');show();main.focus({preventScroll:true})});show();
