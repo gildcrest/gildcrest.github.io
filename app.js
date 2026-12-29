@@ -158,32 +158,10 @@ const tile=([i,d])=>{
 const OPEN_RAIDS=['249','2981','3052'];
 const closed=d=>G.dungeons[d][1]&&!OPEN_RAIDS.includes(String(d));
 const tiles=a=>`<ul class="tiles">${a.map(tile).join('')}</ul>`;
-// The best rare or epic from each boss with enough looted bodies to trust the chance.
-const FINDS=[];
-{const used={};
- for(const i of Object.keys(G.items).filter(i=>G.items[i][1]>=3&&droppedBy[i]).sort((a,b)=>G.items[b][2]-G.items[a][2])){
-  const s=droppedBy[i].filter(([n,,k])=>k>=RATE&&bossOf[n]).sort((a,b)=>b[1]/b[2]-a[1]/a[2])[0];
-  if(s&&!used[s[0]]){used[s[0]]=1;FINDS.push([i,...s])}
- }}
-
 /* ---- pages ---- */
 const P={};
 const list=a=>`<ul class="cols">${a.map(([l,n])=>`<li>${l}<span class="soft">${n}</span></li>`).join('')}</ul>`;
 const byName=(a,b)=>a[1][0].localeCompare(b[1][0]);
-P['']=()=>{
- const d=Object.entries(G.dungeons).sort(byName);
- const z=Object.entries(G.maps).filter(([m])=>zoneQuests[m]).sort((a,b)=>zoneQuests[b[0]].length-zoneQuests[a[0]].length).slice(0,16).sort(byName);
- const band=LEVELS.map(l=>[l,Object.values(G.quests).filter(e=>inside(e.l||0,l)).length]),top=Math.max(...band.map(b=>b[1]));
- const door=(to,n,t,x)=>`<a href="#/${to}">${glyph(n)}<b>${t}</b><span>${x}</span></a>`;
- return ['',`<div class="home"><section class="hero full"><img class="pennant l" src="img/pennant.webp" alt="" width="110" height="440"><img class="pennant r" src="img/pennant.webp" alt="" width="110" height="440"><div class="words"><h1>Where does it drop? Who takes the quest?</h1><p>Quests, items and dungeons in WoW Forever, from what players have recorded in the game.</p><div class="find"><input id="big" type="search" placeholder="Try “Shadowfang Keep” or “Linen Cloth”" aria-label="Search quests, items, creatures, dungeons and zones" autocomplete="off" spellcheck="false"><div class="hits" id="bighits" hidden></div></div></div><img class="ring" src="img/ring.webp?v=7" width="640" height="640" alt="Gildcrest crest, a gold G over an anvil, inside a round gold and leather medallion"></section>
- <div class="doors">${door('quests',13,'Quests',num(Object.keys(G.quests).length)+' recorded')}${door('gear',2,'Gear finder','Drops for your level')}${door('armory',7,'Armory','Build and share a set')}${door('items',8,'Items',num(Object.keys(G.items).length)+' recorded')}${door('dungeons',6,'Dungeons',d.length+' with raids')}${door('zones',14,'Zones',Object.keys(G.maps).length+' to explore')}</div>
- <h2>Dungeons and raids</h2><p class="soft">Every boss, and the loot players have recorded from it.</p>${tiles(d)}
- <h2>Quests for your level</h2><p class="soft">Pick your level range to see them all.</p><div class="levels">${band.map(([l,n])=>`<a href="#/quests/${l}">${num(n)} quests<i style="height:${Math.round(24+n/top*110)}px"></i><b>${l.replace('-',' to ')}</b></a>`).join('')}</div>
- ${FINDS.length?`<h2>Rare boss drops</h2><p class="soft">Real chances, from bodies players have looted.</p>${table(['Item','Boss','Where','Chance'],FINDS.slice(0,8).map(([i,n,c,k])=>()=>[item(i),npc(n),link('dungeon',bossOf[n][0],G.dungeons[bossOf[n][0]][0]),chance(c,k)]))}`:''}
- <h2>Quests by zone</h2>${list(z.map(([m,e])=>[link('zone',m,e[0]),count(zoneQuests[m].length,'quest')]))}<p><a href="#/zones">All zones</a></p>
- <section class="addon full"><h2>All of this inside the game</h2><p>Gildcrest is a WoW Forever addon that puts quest pins, drop rates and dungeon maps right on your screen.</p><a class="cta" href="#/addon">See what it does</a></section></div>`,
- ()=>wire(document.getElementById('big'),document.getElementById('bighits'))];
-};
 const opt=(v,t,cur)=>`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(t)}</option>`;
 function browser(kind,title,intro,filters,find){
  const keep=browser.keep[kind]??={};
@@ -221,13 +199,94 @@ const gearRow=(i,boss)=>()=>{
  const place=bossOf[n]?link('dungeon',bossOf[n][0],G.dungeons[bossOf[n][0]][0]):G.npcs[n]?.[1][0]?link('zone',G.npcs[n][1][0][0],zone(G.npcs[n][1][0][0])):'<span class="soft">not recorded</span>';
  return[item(i),{n:e[2]||''},{n:e[3]||''},esc([e[4],e[5]==='Miscellaneous'?'':e[5]].filter(Boolean).join(', ')),npc(n)+(more?` <span class="soft">and ${num(more)} more</span>`:''),place,chance(c,k)];
 };
-P.gear=()=>browser('piece','Gear finder','Gear that drops for your level, with its best recorded source. Quest rewards and crafted gear are not in here.',
+P.gear=t=>{const [l,a]=(t||'').split('.');if(+l)browser.keep.piece={l,...(ARMOR.includes(a)?{a}:{})};return browser('piece','Gear finder','Gear that drops for your level, with its best recorded source. Quest rewards and crafted gear are not in here.',
  k=>`<label>Your level<input name="l" type="number" min="1" max="60" inputmode="numeric" placeholder="Any" value="${esc(k.l)}"></label><label>Armor or weapon<select name="a">${opt('','Any',k.a)}<optgroup label="Armor">${ARMOR.map(t=>opt(t,t,k.a)).join('')}</optgroup><optgroup label="Weapons and off hand">${kinds.map(t=>opt(t,t,k.a)).join('')}</optgroup></select></label><label>Slot<select name="s">${opt('','Any',k.s)}${gearSlots.map(s=>opt(s,s,k.s)).join('')}</select></label><label>Quality<select name="q">${opt('','Any',k.q)}${opt(2,'Uncommon or better',k.q)}${opt(3,'Rare or better',k.q)}</select></label><label>Where<select name="w">${opt('','Anywhere',k.w)}${opt('d','Dungeon and raid bosses',k.w)}</select></label>`,
  k=>{
   const lv=+k.l||0,boss=k.w==='d';
   return{head:['Item','>Item level','>Needs level','Type','Best source','Where','Chance'],rows:GEAR.filter(i=>{const e=G.items[i],n=e[3]||0;
    return(!lv||n<=lv&&n>=lv-10)&&(!k.s||e[4]===k.s)&&(!k.q||e[1]>=k.q)&&(!k.a||e[5]===k.a&&!(ARMOR.includes(k.a)&&e[4]==='Back')||ARMOR.includes(k.a)&&SHARED.includes(e[4]))&&(!boss||best(i,true))}).sort((a,b)=>G.items[b][2]-G.items[a][2]||G.items[b][1]-G.items[a][1]||G.items[a][0].localeCompare(G.items[b][0])).map(i=>gearRow(i,boss))};
- });
+ });};
+/* ---- front page: a plan for your level, something new each day, and a quiz ---- */
+const ME={l:20,a:''};
+try{const m=JSON.parse(localStorage.getItem('gildcrest-me'));if(m?.l>=1&&m.l<=60)ME.l=m.l|0;if(ARMOR.includes(m?.a))ME.a=m.a}catch{}
+const keepMe=()=>{try{localStorage.setItem('gildcrest-me',JSON.stringify(ME))}catch{}};
+const pick=(a,n)=>a.length?a[n%a.length]:undefined;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=()=>{const d=new Date;return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const openBoss=n=>bossOf[n]&&!closed(bossOf[n][0]);
+const inDungeon=n=>link('dungeon',bossOf[n][0],G.dungeons[bossOf[n][0]][0]);
+const enough=i=>droppedBy[i].filter(([n,c,k])=>k>=RATE&&c/k>=.01&&(!bossOf[n]||openBoss(n))).sort((a,b)=>b[1]/b[2]-a[1]/a[2])[0];
+const percent=(c,k)=>{const p=c/k*100;return(p>=10?p.toFixed(0):p.toFixed(1))+'%'};
+const STORIES=Object.keys(G.quests).filter(q=>after[q]&&!before[q]&&G.quests[q].l&&G.quests[q].z);
+const storySize={};const chapters=q=>storySize[q]??=layers(q,after).length+1;
+const lines=a=>`<ul class="picks">${a.map(([l,n])=>`<li><span>${l}</span><span class="soft">${n}</span></li>`).join('')}</ul>`;
+const plan=()=>{
+ const l=ME.l,near=q=>{const e=G.quests[q];return e.l>=l-3&&e.l<=l+2&&(e.m||0)<=l};
+ const zones=Object.entries(zoneQuests).filter(([m])=>G.maps[m]).map(([m,a])=>[m,a.filter(near).length]).filter(z=>z[1]>2).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ const inn=Object.entries(G.dungeons).filter(([d,e])=>e[3]?.[0]&&!closed(d)&&(!e[1]||l===60));
+ let runs=inn.filter(([,e])=>e[3][0]<=l&&l<=(e[3][1]||e[3][0]+7)).sort((a,b)=>b[1][1]-a[1][1]||b[1][3][0]-a[1][3][0]).slice(0,4);
+ const soon=!runs.length;if(soon)runs=inn.filter(([,e])=>e[3][0]>l).sort((a,b)=>a[1][3][0]-b[1][3][0]).slice(0,2);
+ const used={},gear=[];
+ for(const i of GEAR.filter(i=>{const e=G.items[i];return e[3]<=l&&e[3]>=Math.max(1,l-6)&&e[1]>=2&&(!ME.a||e[5]===ME.a&&e[4]!=='Back'||SHARED.includes(e[4]))}).sort((a,b)=>G.items[b][1]-G.items[a][1]||G.items[b][2]-G.items[a][2])){
+  const s=!used[G.items[i][4]]&&enough(i);if(s&&s[1]/s[2]>=.05&&npcName(s[0])){used[G.items[i][4]]=1;gear.push([i,s]);if(gear.length===4)break}
+ }
+ const tales=STORIES.filter(q=>{const e=G.quests[q];return e.l>=l-3&&e.l<=l+1&&(e.m||0)<=l}).filter(q=>chapters(q)>2).sort((a,b)=>chapters(b)-chapters(a)||a-b).filter((q,n,all)=>all.findIndex(x=>G.quests[x].n===G.quests[q].n)===n).slice(0,4);
+ const band=LEVELS.find(r=>inside(l,r));
+ const card=(n,t,x,b,to,m)=>`<section class="card">${glyph(n)}<h3>${t}</h3><p class="soft">${x}</p>${b}<p class="more"><a href="#/${to}">${m}</a></p></section>`;
+ const none=t=>`<p>${t}</p>`;
+ return card(14,'Where to quest',l<=10?'Most quests for you. Your race decides which one you start in.':'Zones with the most quests you can do now.',zones.length?lines(zones.map(([m,n])=>[link('zone',m,zone(m)),count(n,'quest')])):none('No quests recorded for this level yet.'),'quests/'+band,`All quests for ${band.replace('-',' to ')}`)
+ +card(6,l===60?'Dungeons and raids to run':'Dungeons to run',soon?'Nothing fits yet. These come first.':'They fit your level right now.',lines(runs.map(([d,e])=>[link('dungeon',d,e[0]),(e[1]?'raid, ':'')+levelOf(e)])),'dungeons','All dungeons and raids')
+ +card(7,'Gear worth hunting',ME.a?`${ME.a} and jewelry you can wear now.`:'Pick what you wear above to narrow this down.',gear.length?lines(gear.map(([i,[n,c,k]])=>[`${item(i)} <span class="from">${npc(n)}</span>`,percent(c,k)])):none(l<10?'Quest rewards and vendors do the job for now. Worthwhile drops start around level 10.':'Nothing with a trustworthy drop chance at this level yet.'),'gear/'+l+(ME.a?'.'+ME.a:''),'More gear for level '+l)
+ +card(13,'A story to follow','Long quest lines you can begin now.',tales.length?lines(tales.map(q=>[quest(q),chapters(q)+' steps'])):none('No long quest line starts at this level.'),tales.length?'quest/'+tales[0]:'quests/'+band,tales.length?'Open the longest one':'Browse quests');
+};
+const daily=()=>{
+ const d=today(),fights=Object.keys(bossOf).filter(n=>openBoss(n)&&npcName(n)&&G.mobs[n]&&G.mobs[n][0]>=RATE).sort((a,b)=>a-b),b=pick(fights,d*37);
+ const loot=b?Object.entries(G.mobs[b][1]).filter(([i])=>G.items[i]&&G.items[i][1]>=2&&G.items[i][4]).sort((x,y)=>G.items[y[0]][1]-G.items[x[0]][1]||y[1]-x[1]).slice(0,3):[];
+ const rare=GEAR.map(i=>[i,droppedBy[i].filter(([n,c,k])=>k>=100&&c/k<=.01&&(!bossOf[n]||openBoss(n))).sort((x,y)=>y[2]-x[2])[0]]).filter(([i,s])=>s&&G.items[i][1]>=3&&npcName(s[0])).sort((x,y)=>x[0]-y[0]),far=[0,1,2].map(n=>pick(rare,d*53+n*Math.ceil(rare.length/3)));
+ const date=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+ return `<h2>Today’s picks</h2><p class="soft">${date}. New ones tomorrow.</p><div class="today">`
+ +(b?`<section class="card"><p class="tag">Boss of the day</p><h3>${npc(b)}</h3><p>Waits in ${inDungeon(b)}. Players have looted it ${count(G.mobs[b][0],'time')}.</p>${lines(loot.map(([i,c])=>[item(i),percent(c,G.mobs[b][0])]))}</section>`:'')
+ +(rare.length>3?`<section class="card"><p class="tag">Long shots of the day</p><h3>One in a hundred, or worse</h3><p>Real finds that almost nobody has seen.</p>${lines(far.map(([i,[n,c,k]])=>[`${item(i)} <span class="from">${npc(n)}</span>`,`${num(c)} in ${num(k)}`]))}</section>`:'')+'</div>';
+};
+const QUIZ={streak:0};
+const ask=()=>{
+ QUIZ.pool??=GEAR.filter(i=>G.items[i][1]>=3).map(i=>[i,droppedBy[i].filter(([n,c,k])=>openBoss(n)&&npcName(n)&&k>=RATE&&c/k>=.05).sort((a,b)=>b[1]/b[2]-a[1]/a[2])[0]]).filter(x=>x[1]);
+ QUIZ.bosses??=Object.keys(bossOf).filter(n=>openBoss(n)&&npcName(n));
+ const [i,s]=QUIZ.pool[Math.random()*QUIZ.pool.length|0],drops=new Set(droppedBy[i].map(d=>npcName(d[0]))),wrong=[];
+ for(const n of shuffle(QUIZ.bosses.slice())){const t=npcName(n);if(!drops.has(t)&&!wrong.some(w=>npcName(w)===t))wrong.push(n);if(wrong.length===3)break}
+ Object.assign(QUIZ,{i,s,all:shuffle([s[0],...wrong]),done:false});
+ const e=G.items[i];
+ return `<p class="tag">Who drops it?</p><h3 class="q${e[1]}">${esc(e[0])}</h3><p class="soft">${esc([QUALITY[e[1]],e[5]==='Miscellaneous'?'':e[5],e[4]].filter(Boolean).join(', '))}${e[3]?', needs level '+e[3]:''}</p><div class="answers">${QUIZ.all.map(n=>`<button type="button" data-guess="${n}">${esc(npcName(n))}<span>${esc(G.dungeons[bossOf[n][0]][0])}</span></button>`).join('')}</div><p id="verdict" role="status"></p>`;
+};
+const guess=n=>{
+ if(QUIZ.done)return;QUIZ.done=true;const [b,c,k]=QUIZ.s,ok=n===b;QUIZ.streak=ok?QUIZ.streak+1:0;
+ for(const x of document.querySelectorAll('[data-guess]')){x.disabled=true;x.classList.add(x.dataset.guess===b?'right':x.dataset.guess===n?'wrong':'rest')}
+ document.getElementById('verdict').innerHTML=`${ok?'Correct!':'Not this time. It was '+npc(b)+'.'} ${item(QUIZ.i)} drops ${percent(c,k)} of the time.${QUIZ.streak>1?` <b>${QUIZ.streak} in a row.</b>`:''} <button type="button" data-next>Next item</button>`;
+};
+P['']=()=>{
+ const bodies=Object.values(G.mobs).reduce((s,m)=>s+m[0],0),built=new Date(G.meta.built+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric'});
+ return ['',`<div class="home"><section class="hero full"><img class="pennant l" src="img/pennant.webp" alt="" width="110" height="440"><img class="pennant r" src="img/pennant.webp" alt="" width="110" height="440"><div class="words"><h1>What’s next for you?</h1><p>Set your level and get a plan: where to quest, what to run and which gear to hunt in WoW Forever.</p>
+ <div class="setme"><label class="wide">Your level<input id="slide" type="range" min="1" max="60" value="${ME.l}"></label><label>You wear<select id="wear">${opt('','Anything',ME.a)}${ARMOR.map(a=>opt(a,a,ME.a)).join('')}</select></label></div>
+ <div class="find"><input id="big" type="search" placeholder="Or look something up: “Linen Cloth”" aria-label="Search quests, items, creatures, dungeons and zones" autocomplete="off" spellcheck="false"><div class="hits" id="bighits" hidden></div></div></div>
+ <div class="dial"><img class="ring" src="img/ring.webp?v=7" width="640" height="640" alt=""><div class="face"><span>Level</span><output id="lv" for="slide">${ME.l}</output><div><button type="button" data-step="-1" aria-label="One level lower">−</button><button type="button" data-step="1" aria-label="One level higher">+</button></div></div></div></section>
+ <h2 id="plantitle">Your plan at level ${ME.l}</h2><p class="soft">Level it up as you go. This browser remembers your choice.</p><div class="plan" id="plan">${plan()}</div>
+ ${daily()}
+ <h2>Loot quiz</h2><p class="soft">Rare and epic gear, real drop chances. How long can you keep it going?</p><section class="card quiz" id="quiz">${ask()}</section>
+ <p class="proof">Built from <b>${num(bodies)}</b> looted bodies recorded by players. Last updated ${built}.</p>
+ <section class="addon full"><h2>Take the plan into the game</h2><p>The Gildcrest addon puts quest pins, drop rates and dungeon maps right on your screen, so you never have to alt-tab.</p><a class="cta" href="#/addon">See what it does</a></section></div>`,
+ ()=>{
+  wire(document.getElementById('big'),document.getElementById('bighits'));
+  const slide=document.getElementById('slide'),wear=document.getElementById('wear');
+  const redo=()=>{keepMe();slide.value=ME.l;document.getElementById('lv').textContent=ME.l;document.getElementById('plantitle').textContent='Your plan at level '+ME.l;document.getElementById('plan').innerHTML=plan()};
+  slide.addEventListener('input',()=>{ME.l=+slide.value;redo()});
+  wear.addEventListener('change',()=>{ME.a=wear.value;redo()});
+  for(const b of document.querySelectorAll('[data-step]'))b.addEventListener('click',()=>{ME.l=Math.min(60,Math.max(1,ME.l+ +b.dataset.step));redo()});
+  document.getElementById('quiz').addEventListener('click',e=>{
+   const g=e.target.closest('[data-guess]');if(g)guess(g.dataset.guess);
+   else if(e.target.closest('[data-next]')){const q=document.getElementById('quiz');q.innerHTML=ask();q.querySelector('button').focus({preventScroll:true})}
+  });
+ }];
+};
 P.dungeons=()=>{
  const low=d=>d[1][3]?d[1][3][0]:99,all=Object.entries(G.dungeons).sort((a,b)=>low(a)-low(b)||byName(a,b));
  const part=(t,a,h)=>a.length?`<h${h}>${t}</h${h}>${tiles(a)}`:'';
@@ -406,7 +465,7 @@ P.about=()=>{
  <li>The WoW Forever logo in the menu is a trademark of Blizzard Entertainment, Inc. It is only there as a link to Blizzard’s website.</li>${LOOK?`
  <li>The pictures of gear on a character are in-game screenshots taken for this site. ${COPY} They are not covered by the license below.</li>`:''}</ul>
  <p>The combined data on this site is shared under ${sa}. The heading font is Cinzel Decorative by Natanael Gama (<a href="licenses/cinzel-ofl.txt">Open Font License</a>).</p>
- <h2>Your privacy</h2><p>This site sets no cookies, has no ads and does not track you.</p>
+ <h2>Your privacy</h2><p>This site sets no cookies, has no ads and does not track you. The level and armor you pick on the front page are saved in your own browser and never sent to us.</p>
  <p>If you <a href="#/bug">report a bug</a>, we keep what you typed and the day it arrived, for up to 180 days. It goes to the Gildcrest team, also in a private channel on our Discord.</p>${CONTRIBUTE?`
  <p>If you use the <a href="#/contribute">Contribute</a> page, we keep the text you send, the day it arrived and a scrambled form of its random number.</p>`:''}
  <p>To stop spam, the mailbox (run on Cloudflare) also keeps a scrambled code made from your internet address, and deletes it within a few days. We never store the address itself.</p>`];
