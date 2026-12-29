@@ -318,6 +318,7 @@ P.addon=()=>{
  for(const l of G.meta.notes){if(!l)continue;if(l.startsWith('- ')){if(!open){notes+='<ul class="steps">';open=true}notes+=`<li>${esc(l.slice(2))}</li>`}else{shut();notes+=`<h3>${esc(l)}</h3>`}}shut();
  const F=[['Questing','Map and minimap pins for your quests, a Duty List with drop rates and turn-ins, and an arrow to your next step.'],['Dungeons and groups','Inside maps with floors, bosses that tick off as they fall, and a group finder that reads chat.'],['Combat','A one-button rotation with a priority list for every spec, a damage meter, a threat meter on nameplates, and tools for all nine classes.'],['Gear and gold','Green arrows on better gear, a Gear Finder, an Auction Center with price history, and vendor restocking.'],['Professions','Leveling guides ranked by cost per skill point.'],['The interface itself','Matching unit frames, action bars, bags, chat, character sheet and shop windows.']];
  return['The addon',`<h1>Gildcrest UI</h1><p>A complete interface for WoW Forever that needs no other addons. The newest version is ${esc(G.meta.version)}.</p><p><a class="cta" href="https://www.curseforge.com/wow/addons/gildcrest-ui" rel="noopener">Get it on CurseForge</a>${DISCORD?` <a class="cta discord" href="${DISCORD}" rel="noopener">Join the Discord</a></p><p class="soft">Ask questions, report bugs and look things up with <code>/quest</code>, <code>/item</code> and <code>/boss</code>.`:''}</p>
+ <p>Something not working? <a href="#/bug">Report a bug</a>.</p>
  <div class="perks">${F.map(([a,b])=>`<section class="card"><h3>${a}</h3><p>${b}</p></section>`).join('')}</div>
  <h2>Getting started</h2><ol class="steps"><li>Install Gildcrest UI and restart the game.</li><li>Type <code>/gc</code> or click the Gildcrest button on the minimap.</li><li>Type <code>/gc help</code> for every command.</li></ol>
  <h2>What’s new in ${esc(G.meta.version)}</h2>${notes}`];
@@ -331,13 +332,13 @@ P.contribute=()=>['Contribute',`<h1>Help fill in the map</h1><p class="soft">Sen
  <div class="give"><section><h2>1. Copy it in the game</h2><p>With the newest Gildcrest UI, type <code>/gccontribute</code>. The text is already selected, so press <b>Ctrl+C</b>.</p>
  <h2>2. Paste it here</h2><label for="give">Text from the game</label><textarea id="give" rows="8" spellcheck="false" autocomplete="off" placeholder="GILDCREST,1,…"></textarea>
  <div id="givesays" role="status"></div><button id="givesend" disabled>Send</button></section>
- <aside class="card"><h3>What’s in the text</h3><ul class="steps"><li>Where NPCs stand, and what vendors sell</li><li>Where quests were taken and handed in</li><li>How often quest items dropped</li><li>The addon version and your game’s language</li><li>A random number, so a newer copy can replace your older one</li></ul>
+ <aside class="card"><h3>What’s in the text</h3><ul class="steps"><li>Where NPCs stand, and what vendors sell</li><li>Where quests were taken and handed in</li><li>How often quest items dropped</li><li>Where you found herbs, ore and fish</li><li>The addon version and your game’s language</li><li>A random number, so a newer copy can replace your older one</li></ul>
  <h3>What isn’t</h3><p>Your character, account or realm name, gold and chat. You can read all of it before you send it.</p>
  <h3>What happens next</h3><p>Nothing appears by itself. A report is used once several players agree on it and we have checked it.</p></aside></div>
  <p class="note">By sending, you agree that we may share these facts under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>, like the rest of this site.</p>`,()=>{
  const box=document.getElementById('give'),says=document.getElementById('givesays'),send=document.getElementById('givesend');let d=null,done={};
  const tell=(html,bad)=>{says.className=html?'note'+(bad?' bad':''):'';says.innerHTML=html};
- const list=c=>[c.npcs&&count(c.npcs,'NPC'),c.vendors&&count(c.vendors,'vendor'),c.quests&&count(c.quests,'quest spot'),c.drops&&count(c.drops,'drop count')].filter(Boolean).join(', ');
+ const list=c=>[c.npcs&&count(c.npcs,'NPC'),c.vendors&&count(c.vendors,'vendor'),c.quests&&count(c.quests,'quest spot'),c.drops&&count(c.drops,'drop count'),c.gather&&count(c.gather,'gathering spot')].filter(Boolean).join(', ');
  box.oninput=()=>{
   d=GCData.read(box.value);send.disabled=!!d.error||!MAILBOX;
   if(d.error)return tell(d.error==='line'?`Line ${d.line} doesn’t look right. Copy the text from the game again.`:WHY[d.error],true);
@@ -353,6 +354,40 @@ P.contribute=()=>['Contribute',`<h1>Help fill in the map</h1><p class="soft">Sen
    const left=[];for(let i=1;i<=sent.parts;i++)if(!done.got[i])left.push(i);
    tell(`<b>Thank you!</b> We received ${list(sent.counts)}.${left.length?` Still to send: part ${left.join(', ')}. In the game, press <b>NEXT PART</b>.`:' Come back when you have found more; the new copy replaces this one.'}`);
   }catch(e){send.disabled=false;tell(FAILED[e]||'It didn’t go through. Check your connection and press Send again; your text is still here.',true)}
+ };
+}];
+const BUGSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5.2 6.9 3.5l1.1-1.1 2 2a5.6 5.6 0 0 1 4 0l2-2 1.1 1.1-1.7 1.7A5 5 0 0 1 16.9 8H7.100a5 5 0 0 1 1.500-2.800zM7 9.500h4.200v11.400A6 6 0 0 1 7 17.300l-2.700 2-.9-1.200L6.400 16v-2H3v-1.500h3.400v-1.600L3.600 8.700l.9-1.200zm5.800 0H17l2.500-2 .9 1.200-2.800 2.200v1.600H21V14h-3.400v2l3 2.100-.9 1.200-2.700-2a6 6 0 0 1-4.200 3.600z"/></svg>';
+const BUGKEPT='gildcrest-bug'; // a half-written report, kept in this tab only
+P.bug=()=>['Report a bug',`<h1>Report a bug</h1><p class="soft">Tell us what went wrong and it goes straight to the people who make Gildcrest.</p>
+ <form class="give bug" id="bug"><section>
+ <label for="b-area">Where is the problem?</label><select id="b-area"><option value="addon">The addon, in the game</option><option value="website">This website</option><option value="discord">The Discord server or its bot</option></select>
+ <label for="b-what">What went wrong? <b>(needed)</b></label><textarea id="b-what" rows="5" maxlength="1500" minlength="10" required placeholder="What did you see, and what did you expect?"></textarea>
+ <label for="b-steps">How can we make it happen?</label><textarea id="b-steps" rows="4" maxlength="1500" placeholder="1. Open the bank&#10;2. Click SORT&#10;3. …"></textarea>
+ <div id="b-game"><label for="b-version">Gildcrest version</label><input id="b-version" maxlength="40" autocomplete="off" placeholder="For example ${esc(G.meta.version)}">
+ <label for="b-error">Error text</label><textarea id="b-error" class="code" rows="4" maxlength="3000" spellcheck="false" placeholder="Type /gcerrors in the game, copy the error and paste it here"></textarea></div>
+ <label for="b-contact">Your Discord name, if we may ask you about it</label><input id="b-contact" maxlength="60" autocomplete="off" spellcheck="false">
+ <div id="givesays" role="status"></div><button>Send report</button></section>
+ <aside class="card"><h3>A good report says</h3><ul class="steps"><li>What you clicked or typed just before</li><li>Your class and level, if it’s about combat or gear</li><li>Whether it happens every time</li></ul>
+ <h3>Who reads it</h3><p>Only the Gildcrest team. It isn’t shown on this site.</p><h3>Leave out</h3><p>Passwords, your email address and your BattleTag. We never need them.</p>
+ ${DISCORD?`<h3>Have a screenshot?</h3><p>This form can’t take pictures. Post it with <code>/bug-report</code> on <a href="${DISCORD}" rel="noopener">our Discord</a> instead.</p>`:''}</aside></form>`,()=>{
+ const F=['area','what','steps','version','error','contact'],at=k=>document.getElementById('b-'+k),form=document.getElementById('bug'),says=document.getElementById('givesays'),send=form.querySelector('button');
+ const tell=(html,bad)=>{says.className=html?'note'+(bad?' bad':''):'';says.innerHTML=html},game=()=>{document.getElementById('b-game').hidden=at('area').value!=='addon'};
+ try{const o=JSON.parse(sessionStorage.getItem(BUGKEPT)||'{}');for(const k of F)if(typeof o[k]==='string'&&o[k])at(k).value=o[k]}catch{}
+ game();
+ form.oninput=()=>{game();try{sessionStorage.setItem(BUGKEPT,JSON.stringify(Object.fromEntries(F.map(k=>[k,at(k).value]))))}catch{}};
+ form.onsubmit=async e=>{
+  e.preventDefault();const o=Object.fromEntries(F.map(k=>[k,at(k).value.trim()]));
+  if(o.area!=='addon')o.version=o.error='';
+  if(o.what.length<10){at('what').focus();return tell('Please tell us a little more about what went wrong.',true)}
+  send.disabled=true;tell('Sending…');
+  try{
+   const r=await fetch(MAILBOX+'/bug',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(o),credentials:'omit',referrerPolicy:'no-referrer'}),a=await r.json();
+   if(!r.ok)throw a.error;
+   try{sessionStorage.removeItem(BUGKEPT)}catch{}
+   for(const k of['what','steps','error'])at(k).value='';
+   tell(`<b>Thank you!</b> Your report is number ${Number(a.id)}. Found something else? You can send another.`);
+  }catch(e){tell({busy:'That’s the most reports we can take today. Please try again tomorrow, or tell us on Discord.',full:'The mailbox is full right now. Please tell us on Discord.'}[e]||'It didn’t go through. Check your connection and press Send report again; your text is still here.',true)}
+  send.disabled=false;
  };
 }];
 P.about=()=>{
@@ -371,8 +406,10 @@ P.about=()=>{
  <li>The WoW Forever logo in the menu is a trademark of Blizzard Entertainment, Inc. It is only there as a link to Blizzard’s website.</li>${LOOK?`
  <li>The pictures of gear on a character are in-game screenshots taken for this site. ${COPY} They are not covered by the license below.</li>`:''}</ul>
  <p>The combined data on this site is shared under ${sa}. The heading font is Cinzel Decorative by Natanael Gama (<a href="licenses/cinzel-ofl.txt">Open Font License</a>).</p>
- <h2>Your privacy</h2><p>This site sets no cookies, has no ads and does not track you.</p>${CONTRIBUTE?`
- <p>If you use the <a href="#/contribute">Contribute</a> page, we keep the text you send, the day it arrived and a scrambled form of its random number. To stop spam, the mailbox (run on Cloudflare) also keeps a scrambled code made from your internet address, and deletes it within a few days. We never store the address itself.</p>`:''}`];
+ <h2>Your privacy</h2><p>This site sets no cookies, has no ads and does not track you.</p>
+ <p>If you <a href="#/bug">report a bug</a>, we keep what you typed and the day it arrived, for up to 180 days. It goes to the Gildcrest team, also in a private channel on our Discord.</p>${CONTRIBUTE?`
+ <p>If you use the <a href="#/contribute">Contribute</a> page, we keep the text you send, the day it arrived and a scrambled form of its random number.</p>`:''}
+ <p>To stop spam, the mailbox (run on Cloudflare) also keeps a scrambled code made from your internet address, and deletes it within a few days. We never store the address itself.</p>`];
 };
 
 if(CONTRIBUTE)for(const e of document.querySelectorAll('[data-contribute]'))e.hidden=false;else delete P.contribute;
@@ -500,7 +537,7 @@ function show(){
  if(page){ // the title and its facts sit on a crimson banner with the section's medallion
   const b=document.createElement('div'),w=document.createElement('div');b.className='banner full';
   while(main.firstElementChild?.matches('.crumb,h1,p.soft,.facts'))w.append(main.firstElementChild);
-  b.append(w);b.insertAdjacentHTML('beforeend',`<div class="medal">${page==='dungeon'&&G.dungeons[arg]?symbol(art(arg)):tab==='addon'?'<img class="crest" src="img/gildcrest.png" alt="">':glyph(SECTION[tab]??(tab==='dungeons'?6:1))}</div>`);main.prepend(b);
+  b.append(w);b.insertAdjacentHTML('beforeend',`<div class="medal">${page==='dungeon'&&G.dungeons[arg]?symbol(art(arg)):tab==='bug'?BUGSVG:tab==='addon'?'<img class="crest" src="img/gildcrest.png" alt="">':glyph(SECTION[tab]??(tab==='dungeons'?6:1))}</div>`);main.prepend(b);
  }
  for(const a of document.querySelectorAll('nav a'))a.getAttribute('href')==='#/'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  document.getElementById('find').hidden=page==='';scrollTo(0,0);

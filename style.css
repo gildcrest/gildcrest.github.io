@@ -149,3 +149,12 @@ header>.blizzard{margin-right:-14px}@media(max-width:860px){header .discord{marg
 @media(min-width:721px) and (max-width:860px){nav{gap:4px 10px;font-size:15px;justify-content:space-between}nav a{gap:4px}nav .gl{font-size:24px;width:24px;height:24px}nav .crest{width:26px;height:26px}}
 @media(max-width:400px){header .brand{font-size:17px;gap:5px}header .brand img{width:32px;height:32px}header .discord{padding:7px 8px}header{column-gap:8px}}
 @media(max-width:480px){.blizzard span{display:none}}
+nav .bugicon{width:22px;height:22px;flex:none;fill:#f2c974}
+.bug label{margin:18px 0 4px}.bug section>label:first-child{margin-top:0}.bug label b{font-weight:400;color:var(--gold)}
+.bug textarea:not(.code){font:inherit;line-height:1.5}.bug input,.bug select{width:100%;font:inherit;color:var(--text);background:var(--ground);border:1px solid var(--gold-dim);border-radius:6px;padding:9px 12px}
+.bug input:focus,.bug select:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 1px var(--gold)}
+nav .short{display:none}
+@media(min-width:721px) and (max-width:1060px){nav .short{display:inline}nav .long{display:none}}
+@media(min-width:861px) and (max-width:1060px){nav{gap:4px 10px}nav a{gap:6px}}
+@media(min-width:721px) and (max-width:860px){nav{gap:4px 5px;font-size:14px}nav .gl,nav .crest,nav .bugicon{font-size:20px;width:20px;height:20px}}
+.bug input::placeholder,.bug textarea::placeholder{color:var(--soft);opacity:.7}
