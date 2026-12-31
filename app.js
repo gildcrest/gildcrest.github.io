@@ -2,7 +2,10 @@
 // The permanent invite to the Gildcrest Discord. Empty = every Discord link stays hidden.
 const DISCORD='https://discord.gg/hRUDwfk7T8';
 // The Contribute page stays hidden until the addon version that has /gccontribute is out.
-const CONTRIBUTE=false;
+// Until then a private link opens it: only the link's SHA-256 is here, and the
+// browser remembers it. This hides the page; it does not lock anything.
+let CONTRIBUTE=false;const INVITED='26d93ea70b01183b0142ce16e17ea1552efebb9182b971c234570ea1b0e69c9a',KNOWS='gildcrest-invited';
+try{if(localStorage.getItem(KNOWS)===INVITED)CONTRIBUTE=true}catch{}
 const G=window.GC,main=document.getElementById('main');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plain=s=>String(s).toLowerCase().replace(/[’‘]/g,"'");
@@ -498,7 +501,16 @@ P.about=()=>{
  <p>To stop spam, the mailbox (run on Cloudflare) also keeps a scrambled code made from your internet address, and deletes it within a few days. We never store the address itself.</p></div>`];
 };
 
-if(CONTRIBUTE)for(const e of document.querySelectorAll('[data-contribute]'))e.hidden=false;else delete P.contribute;
+const givePage=P.contribute,giving=()=>{P.contribute=givePage;for(const e of document.querySelectorAll('[data-contribute]'))e.hidden=false};
+if(CONTRIBUTE)giving();else delete P.contribute;
+// #/contribute/<code>: open the page for whoever has the private link.
+async function invite(){
+ const c=/^#\/contribute\/([0-9a-f]{20})$/.exec(location.hash)?.[1];if(!c)return;
+ const d=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(c)));
+ if(Array.from(d,b=>b.toString(16).padStart(2,'0')).join('')!==INVITED)return;
+ try{localStorage.setItem(KNOWS,INVITED)}catch{}
+ CONTRIBUTE=true;giving();history.replaceState(null,'','#/contribute');show();
+}
 
 /* ---- pictures of gear on a character, made by tools/photos.py ---- */
 const LOOKS=G.looks||{},BODY=Object.keys(LOOKS)[0],LOOK=LOOKS[BODY];
@@ -641,4 +653,4 @@ if(DISCORD){for(const a of document.querySelectorAll('[data-discord]')){a.href=D
 wire(document.getElementById('q'),document.getElementById('hits'));
 const menu=document.getElementById('menu'),head=document.querySelector('header');
 menu.addEventListener('click',()=>menu.setAttribute('aria-expanded',head.classList.toggle('open')));
-addEventListener('hashchange',()=>{head.classList.remove('open');menu.setAttribute('aria-expanded','false');show();main.focus({preventScroll:true})});show();
+addEventListener('hashchange',invite);addEventListener('hashchange',()=>{head.classList.remove('open');menu.setAttribute('aria-expanded','false');show();main.focus({preventScroll:true})});show();invite();
